@@ -3,103 +3,665 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- 中身が揃うまでは検索結果に出さない。内容の薄いページを先にインデックスさせない。
-     公開時にこの1行を消す。 -->
+<!-- タイトル・h1・ドメインに「空調服」は置かない（計画書 5-0-2）。
+     権利者が「当社製品でないものはファン付きウェア等と表記してほしい」と名指しで
+     要請しているため、本文での指示的言及＋権利表記のみに留める（フッター参照）。 -->
+<title>ファン付きウェアの色の組み合わせシミュレーター</title>
+<meta name="description" content="ウェアの色とファンの色を選んで、組み合わせの見え方をその場で確認できます。持っているバッテリーで今年のファンが使えるかの互換判定つき。バートル AIRCRAFT 対応。">
+<!-- 中身と名前が固まるまでは検索結果に出さない（計画書 5-0: 命名はキーワード計測の後）。
+     公開判断が出たらこの1行を消す。 -->
 <meta name="robots" content="noindex">
-<title>ファン付きウェア 組み合わせシミュレーター（準備中）</title>
-<meta name="description" content="ファン付きウェアのウェア色とファン色の組み合わせを画面上で確認できるサイトを準備しています。">
+<!-- 5-2: 状態を含む URL・OG 画像・スマホ表示崩れゼロ が SNS 拡散の前提。
+     og:url / og:image はドメイン確定時（5-0）に差し替える。 -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="ファン付きウェアの色の組み合わせシミュレーター">
+<meta property="og:description" content="ウェア色 × ファン色の見え方をその場で確認。世代跨ぎの互換判定つき。">
+<meta property="og:url" content="https://jellycotton.github.io/fanwear-color-simulator-web/">
+<meta property="og:image" content="https://jellycotton.github.io/fanwear-color-simulator-web/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<!-- data URI にして追加リクエストを作らない（2-0 M5: 現場の電波で軽く保つ） -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F2A44'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%2329C0D1'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%231F2A44'/%3E%3C/svg%3E">
 <style>
+  /* ===== 計画書 2-0 モバイルファースト設計制約 =====
+     M1 縦持ち片手基準 / M2 プレビュー上部固定・操作系下部 / M3 タップ44px以上
+     M4 SVG は viewBox 可変・固定px禁止 / M5 軽量 / M6 URL 状態
+     → 幅指定は全て % または clamp()。px 固定でレイアウトを組まない。 */
   :root {
-    --bg: #f6f7f9; --panel: #fff; --ink: #16181d; --muted: #5d636e;
-    --line: #dfe3e8; --accent: #1f6fa8;
-    --pad: clamp(16px, 5vw, 28px);
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --ink: #16181d;
+    --muted: #5d636e;
+    --line: #dfe3e8;
+    --accent: #1f6fa8;
+    --tap: 44px;              /* M3: これを下回るタップ領域を作らない */
+    --pad: clamp(12px, 3.5vw, 20px);
   }
   @media (prefers-color-scheme: dark) {
     :root { --bg:#14161a; --panel:#1c1f25; --ink:#eceef2; --muted:#a2a9b4; --line:#2c313a; }
   }
   * { box-sizing: border-box; min-width: 0; }
+  /* UA の [hidden]{display:none} は .cta{display:flex} 等に負ける。
+     安全側の分岐（🔴 で購入導線を消す）が効かなくなるので明示的に勝たせる。 */
+  [hidden] { display: none !important; }
+  /* 袖は既定で非表示。JS が型に応じて inline style で出す（SVG に hidden は効かない） */
+  .sleeves { display: none; }
   html, body { margin: 0; padding: 0; max-width: 100%; }
   body {
     background: var(--bg); color: var(--ink);
     font-family: -apple-system, "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
-    line-height: 1.75;
+    line-height: 1.6;
     -webkit-text-size-adjust: 100%;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+
+  /* --- M2: プレビューを上部に固定する。指は下、絵は上 --- */
+  .preview {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    padding: var(--pad) var(--pad) 8px;
+  }
+  .stage { width: 100%; max-width: 340px; margin: 0 auto; display: block; }
+  /* M4: 寸法は viewBox 任せ。ただし固定表示なので画面の高さを食い過ぎないよう上限を掛ける
+     （実測: 上限なしだと 390x844 で preview が 515px = 画面の61% を占有し、操作域が残らない）。
+     svh を使うのは iOS の URL バー伸縮で高さが動くため。 */
+  .stage svg { width: 100%; height: auto; max-height: 38svh; display: block; margin: 0 auto; }
+
+  .selected {
+    display: flex; flex-wrap: wrap; gap: 4px 10px;
+    justify-content: center; align-items: baseline;
+    font-size: clamp(13px, 3.6vw, 15px);
+    margin-top: 6px; min-height: 3.2em;
+  }
+  .selected b { font-weight: 700; }
+  .selected .code { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .pattern-note {
+    margin: 6px auto 0; max-width: 34em;
+    font-size: 12px; color: var(--muted); text-align: center;
+  }
+
+  /* --- 操作系は下 --- */
+  section { padding: var(--pad); border-bottom: 1px solid var(--line); }
+  h2 { font-size: clamp(14px, 3.8vw, 16px); margin: 0 0 10px; }
+  h2 small { font-weight: 400; color: var(--muted); margin-left: .5em; font-size: 12px; }
+
+  /* M3: 敷き詰めず、横スクロール1行で逃がす */
+  .chips {
+    display: flex; gap: 10px;
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    /* 負マージンで画面端まで伸ばすと body 自体が横スクロールする（実測で確認）。
+       ページ本体は絶対に横スクロールさせない ＝ 横スクロールはこの要素の内側だけ。 */
+    padding: 4px 0 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .chip {
+    flex: 0 0 auto; scroll-snap-align: center;
+    width: var(--tap); height: var(--tap);   /* M3 */
+    border-radius: 50%; border: 2px solid var(--line);
+    background: transparent; padding: 0; cursor: pointer;
+    position: relative; outline-offset: 3px;
+  }
+  .chip i {
+    position: absolute; inset: 3px; border-radius: 50%; display: block;
+    background: var(--c, #ccc);
+  }
+  .chip[aria-pressed="true"] { border-color: var(--ink); }
+  .chip[aria-pressed="true"]::after {
+    content: ""; position: absolute; inset: -6px; border-radius: 50%;
+    border: 2px solid var(--ink);
+  }
+  /* テンプレートを持たない柄（配色が未採取）のチップ。
+     実物の柄を模さず「まだ分からない」ことが伝わる中立なハッチにする。
+     テンプレートがある柄は JS が実測した配色で上書きする。 */
+  .chip[data-pattern="unknown"] i {
+    background: repeating-linear-gradient(45deg, #d8dbdf 0 5px, #b9bec6 5px 10px);
+  }
+
+  .segs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .seg {
+    min-height: var(--tap); padding: 0 14px;   /* M3 */
+    border: 1px solid var(--line); border-radius: 999px;
+    background: transparent; color: var(--ink); font-size: 14px; cursor: pointer;
+  }
+  .seg[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+
+  /* --- 結果パネル（互換性は主役ではなく、組み合わせ結果に添える情報） --- */
+  .verdict { display: flex; gap: 10px; align-items: flex-start; }
+  .verdict .mark { font-size: 22px; line-height: 1.2; }
+  .verdict .body { flex: 1; min-width: 0; }
+  .verdict .head { font-weight: 700; }
+  .verdict .detail { font-size: 13px; color: var(--muted); }
+  .src { font-size: 11px; color: var(--muted); word-break: break-all; }
+
+  .cta {
     display: flex; align-items: center; justify-content: center;
-    min-height: 100svh; padding: var(--pad);
+    min-height: 48px; margin-top: 12px; padding: 0 16px;
+    border-radius: 10px; background: var(--accent); color: #fff;
+    text-decoration: none; font-weight: 700; font-size: 15px;
   }
-  main { width: 100%; max-width: 34rem; }
-  .card {
-    background: var(--panel); border: 1px solid var(--line);
-    border-radius: 14px; padding: var(--pad);
+
+  /* 🔴 時の代替導線。購入 CTA の位置に、抑制されたトーンで出す */
+  .altpath {
+    margin: 12px 0 0; padding: 12px;
+    border: 1px dashed var(--line); border-radius: 10px;
+    font-size: 13px; color: var(--muted);
   }
-  .badge {
-    display: inline-block; font-size: 12px; letter-spacing: .04em;
-    color: var(--accent); border: 1px solid currentColor;
-    border-radius: 999px; padding: 2px 10px; margin-bottom: 14px;
+  .disclaimer {
+    font-size: 12px; color: var(--muted);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px; margin-top: 12px;
   }
-  h1 { font-size: clamp(20px, 5.5vw, 26px); line-height: 1.45; margin: 0 0 12px; }
-  p { margin: 0 0 14px; }
-  .lead { color: var(--ink); }
-  .muted { color: var(--muted); font-size: 14px; }
-  ul { margin: 0 0 14px; padding-left: 1.2em; color: var(--muted); font-size: 14px; }
-  li { margin-bottom: 4px; }
-  hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
-  .note { font-size: 12px; color: var(--muted); }
-  svg { display: block; width: 96px; height: auto; margin: 0 auto 18px; }
+  .disclaimer b { color: var(--ink); }
+  .warn {
+    font-size: 12px; margin-top: 8px; padding: 10px 12px;
+    border-radius: 8px; border: 1px solid #d8a51b55; background: #d8a51b1a;
+  }
+  .share { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  .share button { min-height: var(--tap); }
+  footer { padding: var(--pad); font-size: 11px; color: var(--muted); }
 </style>
 </head>
 <body>
-<main>
-  <div class="card">
-    <svg viewBox="0 0 400 520" role="img" aria-label="ファン付きウェアのイラスト">
-      <path fill="#1F2A44" d="M156 106 C158 66 174 42 200 42 C226 42 242 66 244 106
-                              C230 96 216 92 200 92 C184 92 170 96 156 106 Z"/>
-      <path fill="#1F2A44" fill-rule="evenodd"
-            d="M200 96 C176 96 156 100 140 108 L104 126 C92 132 86 144 88 158
-               L100 236 C102 250 92 262 86 274 C80 288 78 302 79 318
-               L86 452 C87 466 97 476 111 476 L289 476 C303 476 313 466 314 452
-               L321 318 C322 302 320 288 314 274 C308 262 298 250 300 236
-               L312 158 C314 144 308 132 296 126 L260 108 C244 100 224 96 200 96 Z
-               M106 152 c-13 33 -11 72 4 104 c15 -33 13 -72 -4 -104 Z
-               M294 152 c13 33 11 72 -4 104 c-15 -33 -13 -72 4 -104 Z"/>
-      <path fill="#161E31" d="M200 96 C176 96 156 100 140 108 L104 126 C92 132 86 144 88 158
-                              L93 196 L307 196 L312 158 C314 144 308 132 296 126 L260 108
-                              C244 100 224 96 200 96 Z"/>
-      <g transform="translate(139,392)"><circle r="42" fill="#2B2B2E"/><circle r="33" fill="#3C3C40"/><circle r="8" fill="#2B2B2E"/></g>
-      <g transform="translate(261,392)"><circle r="42" fill="#2B2B2E"/><circle r="33" fill="#3C3C40"/><circle r="8" fill="#2B2B2E"/></g>
-    </svg>
+<div class="wrap">
 
-    <span class="badge">準備中</span>
-    <h1>ファン付きウェアの<br>組み合わせシミュレーター</h1>
+  <!-- ===== プレビュー（上部固定） ===== -->
+  <div class="preview">
+    <div class="stage">
+      <!-- 総称シルエット（計画書 2-1）: 型番別作画はしない。ベスト/半袖/長袖の3型のみ。
+           着色はクラスへの CSS 変数注入のみで行い、色追加で SVG を触らない。 -->
+      <svg viewBox="0 0 400 520" role="img" aria-labelledby="svgTitle">
+        <title id="svgTitle">ウェアとファンの組み合わせプレビュー（背面）</title>
+        <defs>
+          <!-- 柄物プレビュー非対応の表示。
+               実物の柄（迷彩の形・色・スケール）を模した図を描くと、偽の HEX を出すのと
+               同じ理由で 2-2 の免責を破る。ここは「柄なので描けない」ことが分かる
+               非表現的なハッチにとどめ、公式画像へ誘導する。 -->
+          <pattern id="pattern-na" width="16" height="16" patternUnits="userSpaceOnUse">
+            <rect width="16" height="16" fill="#d8dbdf"/>
+            <path d="M-4 4 L4 -4 M0 16 L16 0 M12 20 L20 12" stroke="#b9bec6" stroke-width="3"/>
+          </pattern>
 
-    <p class="lead">
-      ウェアの色とファンの色を選んで、組み合わせの見え方を画面上で確認できるサイトを作っています。
-    </p>
+          <!-- 線画迷彩テンプレート（outline-camo）。
+               地色・線色・線の太さは実物から採取した値をデータ側から注入する。
+               輪郭の形だけが近似で、そのことは画面上に明記する（「柄の形はイメージです」）。
+               迷彩は元々ランダム形状なので、形の差はこの寸法では識別されない。 -->
+          <pattern id="camo-outline" width="100" height="100" patternUnits="userSpaceOnUse">
+            <rect id="camoGround" width="100" height="100" fill="#1C2028"/>
+            <g id="camoInk" fill="none" stroke="#F3F4F4" stroke-width="1.6"
+               stroke-linecap="round" stroke-linejoin="round">
+              <path d="M-10 22 c14 -12 30 -7 40 4 c10 10 24 9 33 -2 c8 -9 22 -8 31 2 c6 7 10 8 16 6"/>
+              <path d="M-8 56 c13 10 27 4 38 -4 c12 -9 25 -5 34 5 c9 9 21 8 30 1 c6 -5 12 -5 18 -1"/>
+              <path d="M-10 88 c15 -11 32 -8 44 2 c10 8 22 7 31 -2 c8 -7 20 -7 28 2 c5 5 11 7 17 6"/>
+              <path d="M20 -8 c7 11 4 22 -4 30 c-7 8 -7 18 1 26 c7 8 6 18 -3 25"/>
+              <path d="M68 -6 c8 10 7 21 -1 29 c-8 8 -8 19 0 27 c7 8 7 18 -2 26"/>
+              </g>
+          </pattern>
 
-    <p class="muted">
-      ファン付きウェアは、ウェアとファンを別々に選べます。ところが「この色のウェアに、この色のファンを付けたらどう見えるか」を
-      確認できる場所が、メーカーにも販売店にも見当たりません。買ってから気づく、をなくすのが目的です。
-    </p>
+          <!-- 塗り分け迷彩テンプレート（blob-camo）。
+               地色と2色の斑を実測の面積比から流し込む。線画迷彩と違い面で塗るため、
+               斑の形の違いが線画より目立つ。形は近似であることを画面に明記する。 -->
+          <pattern id="camo-blob" width="120" height="120" patternUnits="userSpaceOnUse">
+            <rect id="blobGround" width="120" height="120" fill="#49423D"/>
+            <g id="blobMid" fill="#797163">
+              <path d="M-12 18 c14 -14 34 -12 44 2 c8 12 4 24 -8 30 c-14 7 -30 2 -38 -10 c-5 -7 -4 -16 2 -22 Z"/>
+              <path d="M74 -10 c16 -4 30 6 32 22 c2 14 -8 26 -22 28 c-16 2 -28 -8 -28 -24 c0 -12 8 -23 18 -26 Z"/>
+              <path d="M40 70 c18 -6 34 4 36 20 c2 14 -10 26 -26 26 c-16 0 -28 -10 -26 -26 c1 -10 7 -17 16 -20 Z"/>
+            </g>
+            <g id="blobLight" fill="#D9CEBA">
+              <path d="M14 52 c10 -8 22 -4 26 6 c4 10 -2 20 -12 22 c-11 2 -20 -4 -20 -14 c0 -6 2 -11 6 -14 Z"/>
+              <path d="M86 46 c9 -3 17 3 18 12 c1 9 -6 16 -15 16 c-9 0 -15 -6 -14 -15 c1 -7 5 -11 11 -13 Z"/>
+              <path d="M52 -8 c9 -2 16 4 16 12 c0 9 -7 15 -16 14 c-8 -1 -13 -7 -12 -15 c1 -6 5 -10 12 -11 Z"/>
+            </g>
+          </pattern>
 
-    <hr>
+          <!-- ファン用の塗り分け迷彩。ウェアと同時に別々の配色を出せるよう定義を分ける
+               （SVG の pattern は1定義=1配色しか持てない）。 -->
+          <pattern id="camo-blob-fan" width="120" height="120" patternUnits="userSpaceOnUse">
+            <rect id="fanBlobGround" width="120" height="120" fill="#49423D"/>
+            <g id="fanBlobMid" fill="#797163">
+              <path d="M-12 18 c14 -14 34 -12 44 2 c8 12 4 24 -8 30 c-14 7 -30 2 -38 -10 c-5 -7 -4 -16 2 -22 Z"/>
+              <path d="M74 -10 c16 -4 30 6 32 22 c2 14 -8 26 -22 28 c-16 2 -28 -8 -28 -24 c0 -12 8 -23 18 -26 Z"/>
+              <path d="M40 70 c18 -6 34 4 36 20 c2 14 -10 26 -26 26 c-16 0 -28 -10 -26 -26 c1 -10 7 -17 16 -20 Z"/>
+            </g>
+            <g id="fanBlobLight" fill="#D9CEBA">
+              <path d="M14 52 c10 -8 22 -4 26 6 c4 10 -2 20 -12 22 c-11 2 -20 -4 -20 -14 c0 -6 2 -11 6 -14 Z"/>
+              <path d="M86 46 c9 -3 17 3 18 12 c1 9 -6 16 -15 16 c-9 0 -15 -6 -14 -15 c1 -7 5 -11 11 -13 Z"/>
+              <path d="M52 -8 c9 -2 16 4 16 12 c0 9 -7 15 -16 14 c-8 -1 -13 -7 -12 -15 c1 -6 5 -10 12 -11 Z"/>
+            </g>
+          </pattern>
+        </defs>
 
-    <p class="muted" style="margin-bottom:8px"><strong>できるようにする予定のこと</strong></p>
-    <ul>
-      <li>ウェア色 × ファン色の組み合わせをその場で確認</li>
-      <li>持っているバッテリーで、その年のファンが使えるかの判定</li>
-      <li>選んだ組み合わせをそのままリンクで共有</li>
-    </ul>
+        <!-- 袖。3型（ベスト/半袖/長袖）の差は袖だけ。身頃・フード・ファンは共通。
+             左袖のみ描き、右袖は x=200 で鏡像にする（作画を2倍にしない）。 -->
+        <g id="sleeveShort" class="sleeves">
+          <path class="wear-body" d="M104 127 C82 133 68 152 64 176 L72 240
+                                     C74 252 86 258 99 254 L107 250
+                                     C98 214 98 168 108 130 Z"/>
+          <path class="wear-body" transform="translate(400,0) scale(-1,1)"
+                d="M104 127 C82 133 68 152 64 176 L72 240
+                   C74 252 86 258 99 254 L107 250
+                   C98 214 98 168 108 130 Z"/>
+        </g>
+        <g id="sleeveLong" class="sleeves">
+          <path class="wear-body" d="M104 127 C82 133 68 152 64 176 L50 372
+                                     C48 388 58 400 74 400 L94 400
+                                     C105 400 112 392 111 382 L107 250
+                                     C98 214 98 168 108 130 Z"/>
+          <path class="wear-body" transform="translate(400,0) scale(-1,1)"
+                d="M104 127 C82 133 68 152 64 176 L50 372
+                   C48 388 58 400 74 400 L94 400
+                   C105 400 112 392 111 382 L107 250
+                   C98 214 98 168 108 130 Z"/>
+        </g>
 
-    <hr>
+        <!-- フード（body 色） -->
+        <path class="wear-body" d="M156 106 C158 66 174 42 200 42 C226 42 242 66 244 106
+                                   C230 96 216 92 200 92 C184 92 170 96 156 106 Z"/>
+        <!-- 身頃（armhole は evenodd で抜く） -->
+        <path class="wear-body" fill-rule="evenodd"
+              d="M200 96 C176 96 156 100 140 108 L104 126 C92 132 86 144 88 158
+                 L100 236 C102 250 92 262 86 274 C80 288 78 302 79 318
+                 L86 452 C87 466 97 476 111 476 L289 476 C303 476 313 466 314 452
+                 L321 318 C322 302 320 288 314 274 C308 262 298 250 300 236
+                 L312 158 C314 144 308 132 296 126 L260 108 C244 100 224 96 200 96 Z
+                 M106 152 c-13 33 -11 72 4 104 c15 -33 13 -72 -4 -104 Z
+                 M294 152 c13 33 11 72 -4 104 c-15 -33 -13 -72 4 -104 Z"/>
+        <!-- 背ヨーク（配色切替パーツ） -->
+        <path class="wear-accent"
+              d="M200 96 C176 96 156 100 140 108 L104 126 C92 132 86 144 88 158
+                 L93 196 L307 196 L312 158 C314 144 308 132 296 126 L260 108
+                 C244 100 224 96 200 96 Z"/>
+        <!-- 中心の縫い目 -->
+        <path d="M200 200 L200 470" stroke="rgba(0,0,0,.18)" stroke-width="2" fill="none"/>
 
-    <p class="note">
-      本サイトの色は商品画像をもとにしたシミュレーションです。実際の色合いとは微妙に異なる場合があります。
-      互換情報も参考であり、実使用の可否はメーカー公式仕様の確認と自己責任によります。
-    </p>
-    <p class="note">
-      本サイトは個人が運営しており、ウェア・デバイスの各メーカーとは関係がありません。
-    </p>
+        <!-- ファン2基（背面下部） -->
+        <g class="fan" transform="translate(139,392)">
+          <circle class="fan-housing" r="42"/>
+          <circle class="fan-guard" r="33"/>
+          <g class="fan-blade">
+            <path d="M0 -26 A26 26 0 0 1 22 13 L0 0 Z"/>
+            <path d="M22 13 A26 26 0 0 1 -22 13 L0 0 Z"/>
+            <path d="M-22 13 A26 26 0 0 1 0 -26 L0 0 Z"/>
+          </g>
+          <circle class="fan-housing" r="8"/>
+        </g>
+        <g class="fan" transform="translate(261,392)">
+          <circle class="fan-housing" r="42"/>
+          <circle class="fan-guard" r="33"/>
+          <g class="fan-blade">
+            <path d="M0 -26 A26 26 0 0 1 22 13 L0 0 Z"/>
+            <path d="M22 13 A26 26 0 0 1 -22 13 L0 0 Z"/>
+            <path d="M-22 13 A26 26 0 0 1 0 -26 L0 0 Z"/>
+          </g>
+          <circle class="fan-housing" r="8"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- 2-0 の 2-2 への波及: 色名はチップ内に詰めず、この1行に出す -->
+    <div class="selected" id="selected"></div>
+    <p class="pattern-note" id="patternNote" hidden></p>
   </div>
-</main>
+
+  <!-- ===== 操作系 ===== -->
+  <section>
+    <h2>ウェア</h2>
+    <div class="segs" id="wearModels" role="group" aria-label="ウェアの型番"></div>
+    <div class="chips" id="wearChips" role="group" aria-label="ウェアの色" style="margin-top:10px"></div>
+    <p class="src" id="wearName"></p>
+  </section>
+
+  <section>
+    <h2>ファン</h2>
+    <div class="segs" id="fanModels" role="group" aria-label="ファンの型番"></div>
+    <div class="chips" id="fanChips" role="group" aria-label="ファンの色" style="margin-top:10px"></div>
+  </section>
+
+  <section>
+    <h2>バッテリー <small>組み合わせ判定用</small></h2>
+    <div class="segs" id="batteryModels" role="group" aria-label="バッテリー"></div>
+  </section>
+
+  <section>
+    <h2>この組み合わせ</h2>
+    <div class="verdict">
+      <div class="mark" id="verdictMark">🟡</div>
+      <div class="body">
+        <div class="head" id="verdictHead"></div>
+        <div class="detail" id="verdictDetail"></div>
+        <div class="src" id="verdictSrc"></div>
+      </div>
+    </div>
+    <div class="warn" id="mixWarn" hidden>
+      他社製のファン・バッテリーの組み合わせはメーカーが使用を認めていません。ウェアとの組み合わせは可能な場合がありますが、専用設計ではないため落下等の事故に注意してください。
+    </div>
+
+    <a class="cta" id="searchLink" href="#" target="_blank" rel="noopener">この組み合わせを検索する</a>
+    <p class="altpath" id="altPath" hidden></p>
+
+    <div class="share">
+      <button class="seg" id="copyLink" type="button">このページのURLをコピー</button>
+      <span class="src" id="copyState"></span>
+    </div>
+
+    <div class="disclaimer">
+      <b>色について</b>：本サイトの色は<b>商品画像をもとにしたシミュレーション</b>です。実際の色合いとは微妙に異なる場合があります。
+      モニタや照明でも見え方が変わるため、最終判断は公式サイト・店頭でご確認ください。表示は公式カラー名の参考であり、実物の生地色を保証するものではありません。
+      <br><b>形について</b>：イラストは<b>ベスト / 半袖 / 長袖の型が分かる程度の総称シルエット</b>で、商品ごとの実シルエットではありません。
+      袖山の作り・着丈の比率・ファンの位置は実物と一致しません。<b>色と同じく形も参考表示</b>です。
+      <br><b>互換性について</b>：本サイトの互換情報は参考です。実使用の可否はメーカー公式仕様の確認と自己責任によります。
+    </div>
+  </section>
+
+  <footer>
+    データ更新: <span id="updatedAt"></span><br>
+    色は商品画像から採取した参考値です。実物の生地色・成型色とは異なります。<br>
+    <!-- 5-0-2: 本文での指示的言及＋権利表記。上位カテゴリ名として「空調服など○○」の形では使わない。 -->
+    いわゆる「空調服」（株式会社セフト研究所・株式会社空調服の登録商標）と呼ばれる、ファン付きウェアを対象にしています。<br>
+    本サイトは個人が運営しており、ウェア・デバイスの各メーカーとは関係がありません。
+  </footer>
+</div>
+
+<script src="./data/products.js"></script>
+<script>
+(function () {
+  "use strict";
+  var P = window.PRODUCTS;
+  var $ = function (id) { return document.getElementById(id); };
+
+  var state = { wearId: null, wearColor: null, fanId: null, fanColor: null, batteryId: null };
+
+  function wearById(id) {
+    for (var i = 0; i < P.wears.length; i++) if (P.wears[i].id === id) return P.wears[i];
+    return P.wears[0];
+  }
+  /* 色はシリーズ単位で共通なので colorsRef 経由で引く（型番ごとに重複定義しない） */
+  function colorsOf(w) { return w.colors || P.colorways[w.colorsRef] || []; }
+
+  /* ---- M6: URL に状態を載せる（LINE 共有・SEO・ブックマークが全部これで成立） ---- */
+  function readURL() {
+    var q = new URLSearchParams(location.search);
+    var w = q.get("wear"), f = q.get("fan"), b = q.get("battery");
+    if (w) {
+      var j = w.lastIndexOf("-");
+      state.wearId = w.slice(0, j); state.wearColor = w.slice(j + 1);
+    }
+    if (f) {
+      var i = f.lastIndexOf("-");
+      state.fanId = f.slice(0, i); state.fanColor = f.slice(i + 1);
+    }
+    if (b) state.batteryId = b;
+  }
+  function writeURL() {
+    var q = new URLSearchParams();
+    q.set("wear", state.wearId + "-" + state.wearColor);
+    q.set("fan", state.fanId + "-" + state.fanColor);
+    q.set("battery", state.batteryId);
+    history.replaceState(null, "", location.pathname + "?" + q.toString());
+  }
+
+  function fanById(id) {
+    for (var i = 0; i < P.fans.length; i++) if (P.fans[i].id === id) return P.fans[i];
+    return P.fans[0];
+  }
+  function colorById(list, id) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return list[0];
+  }
+  function batteryById(id) {
+    for (var i = 0; i < P.batteries.length; i++) if (P.batteries[i].id === id) return P.batteries[i];
+    return P.batteries[0];
+  }
+
+  /* ---- 判定: 6-3' のペア列挙を引き当てるだけ。軸の計算はしない ---- */
+  function judge(batteryId, fanId) {
+    for (var i = 0; i < P.compatibility.length; i++) {
+      var p = P.compatibility[i];
+      if (p.battery === batteryId && p.fan === fanId) return p;
+    }
+    return null;  /* 表に無い = 不明。沈黙を OK と解釈しない */
+  }
+
+  function renderChips(el, colors, selectedId, onPick) {
+    var keepScroll = el.scrollLeft;   /* 再描画で横スクロール位置を失わない（M3 の1行スクロール前提） */
+    el.textContent = "";
+    colors.forEach(function (c) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.setAttribute("aria-pressed", String(c.id === selectedId));
+      b.setAttribute("aria-label", c.name + "（" + c.id + "）");
+      b.title = c.name;
+      if (c.pattern) b.setAttribute("data-pattern", c.pattern.template || "unknown");
+      var i = document.createElement("i");
+      if (c.hex) i.style.setProperty("--c", c.hex);
+      /* 「メタリックゴールド」のように色名が本体色ではなくレタリングを指す色がある。
+         本体色だけ出すと名前と見た目が食い違うので、金の縁で示す。 */
+      if (c.letteringHex) i.style.boxShadow = "inset 0 0 0 3px " + c.letteringHex;
+      /* テンプレートを持つ柄はチップにも同じ配色を反映する。
+         プレビューだけ柄でチップが灰色だと、どの色を選んでいるか分からない。 */
+      if (c.pattern && c.pattern.template === "blob-camo") {
+        var bp = c.pattern.colors || [];
+        i.style.background = (bp[0] || {}).hex || "#888";
+        if (bp[1] && bp[2]) i.style.backgroundImage =
+          "radial-gradient(circle at 30% 35%, " + bp[1].hex + " 0 26%, transparent 27%)," +
+          "radial-gradient(circle at 72% 62%, " + bp[1].hex + " 0 22%, transparent 23%)," +
+          "radial-gradient(circle at 55% 24%, " + bp[2].hex + " 0 14%, transparent 15%)";
+      }
+      if (c.pattern && c.pattern.template === "outline-camo") {
+        i.style.background = c.pattern.ground;
+        i.style.backgroundImage =
+          "repeating-linear-gradient(115deg, transparent 0 7px, " + c.pattern.ink + " 7px 8px)";
+      }
+      b.appendChild(i);
+      b.addEventListener("click", function () { onPick(c.id); });
+      el.appendChild(b);
+    });
+    el.scrollLeft = keepScroll;
+  }
+
+  function renderSegs(el, items, selectedId, label, onPick) {
+    el.textContent = "";
+    items.forEach(function (it) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "seg";
+      b.setAttribute("aria-pressed", String(it.id === selectedId));
+      b.textContent = label(it);
+      b.addEventListener("click", function () { onPick(it.id); });
+      el.appendChild(b);
+    });
+  }
+
+  function paint() {
+    var wear = wearById(state.wearId);
+    var wearColors = colorsOf(wear);
+    var wc = colorById(wearColors, state.wearColor);
+    var fan = fanById(state.fanId);
+    var fc = colorById(fan.colors, state.fanColor);
+    var bat = batteryById(state.batteryId);
+
+    /* --- SVG 着色: 色はデータ、絵は不変（計画書 2-1） --- */
+    /* 柄物の扱い。
+       pattern がオブジェクト（テンプレート指定あり）なら、実物から採取した配色を
+       テンプレートに注入して描く。テンプレートを持たない柄は従来どおり
+       「描けないことが分かる」非表現的ハッチに退避する。 */
+    var patFill = null;
+    if (wc.pattern && wc.pattern.template === "outline-camo") {
+      document.getElementById("camoGround").setAttribute("fill", wc.pattern.ground);
+      var ink = document.getElementById("camoInk");
+      ink.setAttribute("stroke", wc.pattern.ink);
+      /* 線幅は面積比から幾何的に出す。
+         タイル 100x100 に走る線の総長がおよそ 560 なので 線幅 = 面積 / 総長。 */
+      var TILE_AREA = 100 * 100, LINE_LEN = 560;
+      ink.setAttribute("stroke-width",
+        ((wc.pattern.inkRatio || 0.1) * TILE_AREA / LINE_LEN).toFixed(2));
+      patFill = "url(#camo-outline)";
+    } else if (wc.pattern && wc.pattern.template === "blob-camo") {
+      var pal = wc.pattern.colors || [];
+      if (pal[0]) document.getElementById("blobGround").setAttribute("fill", pal[0].hex);
+      if (pal[1]) document.getElementById("blobMid").setAttribute("fill", pal[1].hex);
+      if (pal[2]) document.getElementById("blobLight").setAttribute("fill", pal[2].hex);
+      /* 面積比に合わせて斑の大きさを寄せる。テンプレートの既定は 2番目≈26% / 3番目≈15%。 */
+      if (pal[1]) document.getElementById("blobMid")
+        .setAttribute("transform", "translate(60,60) scale(" +
+          Math.sqrt((pal[1].ratio || 0.26) / 0.26).toFixed(2) + ") translate(-60,-60)");
+      if (pal[2]) document.getElementById("blobLight")
+        .setAttribute("transform", "translate(60,60) scale(" +
+          Math.sqrt((pal[2].ratio || 0.15) / 0.15).toFixed(2) + ") translate(-60,-60)");
+      patFill = "url(#camo-blob)";
+    } else if (wc.pattern) {
+      patFill = "url(#pattern-na)";
+    }
+    var bodyFill = patFill || wc.hex;
+    var accentFill = patFill || (wc.accentHex || wc.hex);
+    Array.prototype.forEach.call(document.querySelectorAll(".wear-body"), function (n) { n.setAttribute("fill", bodyFill); });
+    Array.prototype.forEach.call(document.querySelectorAll(".wear-accent"), function (n) { n.setAttribute("fill", accentFill); });
+    /* ファンも柄物がある（AC08-2 マーリン＝迷彩）。ウェアと同じ扱いにする。 */
+    var fanFill = fc.hex;
+    if (fc.pattern && fc.pattern.template === "blob-camo") {
+      var fp = fc.pattern.colors || [];
+      if (fp[0]) document.getElementById("fanBlobGround").setAttribute("fill", fp[0].hex);
+      if (fp[1]) document.getElementById("fanBlobMid").setAttribute("fill", fp[1].hex);
+      if (fp[2]) document.getElementById("fanBlobLight").setAttribute("fill", fp[2].hex);
+      fanFill = "url(#camo-blob-fan)";
+    } else if (fc.pattern) {
+      fanFill = "url(#pattern-na)";
+    }
+    Array.prototype.forEach.call(document.querySelectorAll(".fan-housing"), function (n) { n.setAttribute("fill", fanFill); });
+    Array.prototype.forEach.call(document.querySelectorAll(".fan-guard"), function (n) { n.setAttribute("fill", fc.guardHex || fanFill); });
+    Array.prototype.forEach.call(document.querySelectorAll(".fan-blade path"), function (n) { n.setAttribute("fill", "rgba(255,255,255,.14)"); });
+
+    /* --- 選択中の色名（チップ内に文字を詰めない: 2-0 M3 の帰結） --- */
+    $("selected").textContent = "";
+    [["ウェア", wc], ["ファン", fc]].forEach(function (pair) {
+      var span = document.createElement("span");
+      var b = document.createElement("b");
+      b.textContent = pair[0] + " " + pair[1].name;
+      var code = document.createElement("span");
+      code.className = "code";
+      code.textContent = "（" + pair[1].id + "）";
+      span.appendChild(b); span.appendChild(code);
+      $("selected").appendChild(span);
+    });
+
+    var note = $("patternNote");
+    var pn = (wc.pattern && wc.patternNote) || (fc.pattern && fc.patternNote) || "";
+    if (pn) { note.hidden = false; note.textContent = pn; }
+    else { note.hidden = true; note.textContent = ""; }
+
+    /* 3型の切替は袖の表示だけ。身頃・フード・ファンは共通（2-1 の総称シルエット方式） */
+    /* hidden プロパティは HTMLElement のもので SVG 要素には効かない（実測で判明）。
+       inline style で明示的に切り替える。 */
+    $("sleeveShort").style.display = (wear.type === "short") ? "inline" : "none";
+    $("sleeveLong").style.display  = (wear.type === "long")  ? "inline" : "none";
+
+    $("wearName").textContent = "出典: " + wear.source;
+    $("updatedAt").textContent = P.meta.updatedAt;
+
+    renderSegs($("wearModels"), P.wears, state.wearId, function (w) { return w.displayName; }, function (id) {
+      state.wearId = id;
+      var cs = colorsOf(wearById(id));
+      /* 同じ色番が別型番にも存在するなら維持する（色を選び直させない） */
+      if (!cs.some(function (c) { return c.id === state.wearColor; })) state.wearColor = cs[0].id;
+      sync();
+    });
+    renderChips($("wearChips"), wearColors, state.wearColor, function (id) {
+      state.wearColor = id; sync();
+    });
+    renderSegs($("fanModels"), P.fans, state.fanId, function (f) { return f.displayName; }, function (id) {
+      state.fanId = id; state.fanColor = fanById(id).colors[0].id; sync();
+    });
+    renderChips($("fanChips"), fan.colors, state.fanColor, function (id) {
+      state.fanColor = id; sync();
+    });
+    renderSegs($("batteryModels"), P.batteries, state.batteryId, function (b) {
+      return b.displayName + " " + b.voltage + "（" + b.generation + "）";
+    }, function (id) { state.batteryId = id; sync(); });
+
+    /* --- 判定結果（互換は主役ではない。結果に添える情報） --- */
+    var hit = judge(bat.id, fan.id);
+    var mark, head, detail, src = "";
+    if (hit && hit.status === "ok") {
+      mark = "🟢"; head = "公式に対応している組み合わせです";
+      detail = bat.displayName + "（" + bat.voltage + "） + " + fan.displayName
+             + (hit.cable ? " / ファンケーブル " + hit.cable : "")
+             + " ・ 充電器 " + bat.charger
+             + (hit.note ? "（" + hit.note + "）" : "");
+    } else if (hit && hit.status === "ok_note") {
+      mark = "🟡"; head = "使えますが、本来の性能は出ません";
+      detail = (hit.note || "") + (hit.cable ? " / 要 " + hit.cable : "");
+    } else if (hit && hit.status === "conditional") {
+      /* サンエスの △（30V 設定では停止・24V にすると稼働）のような、
+         設定を変えれば使える組み合わせ。注記が無いと危険なので必ず出す。 */
+      mark = "🟡"; head = "設定を変えれば使えます";
+      detail = hit.note || "そのままの設定では動作しません。";
+    } else if (hit && hit.status === "assist") {
+      mark = "🟡"; head = "補助パーツがあれば使えます";
+      detail = (hit.note || "") + (hit.cable ? "（要 " + hit.cable + "）" : "");
+    } else if (hit && hit.status === "ng") {
+      mark = "🔴"; head = "使用できない組み合わせです";
+      detail = (hit.note || "") + " 物理的に接続できても使用しないでください。";
+    } else {
+      mark = "🟡"; head = "公式の互換表に記載がありません";
+      detail = bat.displayName + "（" + bat.generation + "年）と " + fan.displayName
+             + "（" + fan.generation + "年）は世代が異なります。記載が無い組み合わせを「使える」と判断しないでください。";
+    }
+    if (hit) { var s = P.sources[hit.source]; if (s) src = "出典: " + s.label + " " + s.url; }
+    $("verdictMark").textContent = mark;
+    $("verdictHead").textContent = head;
+    $("verdictDetail").textContent = detail;
+    $("verdictSrc").textContent = src;
+
+    /* 他社ミックスは既知の痛み → 簡潔な警告に留める（1-1'） */
+    $("mixWarn").hidden = true;
+
+    /* --- 検索導線: Phase 1 は検索クエリ付きリンク。API 連携は Phase 3 ---
+       6-4 の安全設計: 🔴 の組み合わせに購入導線を出さない。物理的に接続できてしまう
+       組み合わせを「買える形」で見せた時点で、注意喚起の意味が消える。
+       代わりに、そのバッテリーで実際に使えるファンを提示して逃がす。 */
+    var isNg = hit && hit.status === "ng";
+    var link = $("searchLink"), alt = $("altPath");
+    if (isNg) {
+      link.hidden = true;
+      var usable = P.compatibility
+        .filter(function (p) { return p.battery === bat.id && p.status !== "ng"; })
+        .map(function (p) { var f = fanById(p.fan); return f ? f.displayName : p.fan; });
+      alt.hidden = false;
+      alt.textContent = usable.length
+        ? bat.displayName + " で使えるファン: " + usable.join(" / ")
+        : bat.displayName + " に対応するファンは公式互換表で確認してください。";
+    } else {
+      alt.hidden = true;
+      link.hidden = false;
+      var q = ["バートル", wear.displayName.split(" ")[0], wc.name, fan.displayName.split(" ")[0], fc.name].join(" ");
+      link.href = "https://search.rakuten.co.jp/search/mall/" + encodeURIComponent(q) + "/";
+      link.textContent = "「" + wc.name + " × " + fc.name + "」を検索する";
+    }
+
+    writeURL();
+  }
+
+  function sync() { paint(); }
+
+  $("copyLink").addEventListener("click", function () {
+    var done = function (ok) { $("copyState").textContent = ok ? "コピーしました" : location.href; };
+    if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { done(true); }, function () { done(false); });
+    else done(false);
+  });
+
+  /* 初期化 */
+  readURL();
+  if (!state.wearId) state.wearId = P.wears[0].id;
+  if (!state.wearColor) state.wearColor = colorsOf(wearById(state.wearId))[0].id;
+  if (!state.fanId) state.fanId = P.fans[1].id;
+  if (!state.fanColor) state.fanColor = fanById(state.fanId).colors[0].id;
+  if (!state.batteryId) state.batteryId = P.batteries[0].id;
+  paint();
+})();
+</script>
 </body>
 </html>
