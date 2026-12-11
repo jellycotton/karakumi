@@ -134,7 +134,7 @@
   /* 当たり判定は外側（上と右）へだけ広げる。四方に広げると丸の中心まで覆い、丸を押すと削除された */
   .favDel::before { content: ""; position: absolute; top: -18px; right: -18px; bottom: 0; left: 0; }
   .compareBar { justify-content: center; margin-top: 8px; }
-  .comparing .preview > :not(#shotFrame, #compareBar, #selected, #wearColorNote, #patternNote, #shopCredit, #shopNote, #photoEmpty),
+  .comparing .preview > :not(#shotFrame, #compareBar, #selected, #wearColorNote, #patternNote, #shopCredit, #shopNote, #mountNote, #photoEmpty),
   .comparing > section:not(#bookmarks) { display: none; }
   /* 2026-12-11: 比較中は記録した状態をそのまま見せる（色見本だけにしない）。見るだけなので触らせない */
   .comparing #shotFrame { pointer-events: none; }
@@ -739,6 +739,8 @@
     <p class="src" id="shopCredit" hidden></p>
     <!-- 候補は商品名から色を推定して集めているので、全色を並べた画像やセット品の画像が混ざる（2026-12-12 文言はユーザー決定） -->
     <p class="src" id="shopNote" hidden>※画像に他の色のウェアが写っている場合があります。</p>
+    <!-- 画像上のファンの位置を実際の取り付け位置と誤解しないよう、プレビュー内に添える（2026-12-12 ユーザー決定） -->
+    <p class="src" id="mountNote" hidden>ファンの取り付け位置はウェアによって違います。シミュレーションはあくまでも色同士の組み合わせを確認するものであり、その場所に取り付けられるという意味ではありません。</p>
 
     <div class="segs" id="viewTabs" role="group" aria-label="表示の切り替え" style="margin-top:8px">
       <button class="seg" type="button" data-view="svg" aria-pressed="true">簡易プレビュー</button>
@@ -2154,6 +2156,7 @@
     $("shopImgs").hidden = mode !== "shop" || !hasShop;
     $("shopCredit").hidden = mode !== "shop" || !hasShop;
     $("shopNote").hidden = mode !== "shop" || !hasShop;
+    $("mountNote").hidden = mode !== "shop" && mode !== "photo";
     /* 調整の部品は常に出し、画像を表示していないときは薄くして押せなくする */
     $("composer").classList.toggle("off", !showBox);
     $("composer").inert = !showBox;
