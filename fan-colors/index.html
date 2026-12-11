@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ファンの色一覧（色番・公式カラー名）｜カラくみ！</title>
+<meta name="description" content="バートル AIRCRAFT のファンユニットのカラー展開を、色番と公式カラー名の対応つきで年式ごとに一覧にしました。色を選ぶとその色をセットしたシミュレーターへ移動します。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F2A44'/%3E%3Ccircle cx='32' cy='32' r='18' fill='%2329C0D1'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%231F2A44'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0c0e12;--panel:#161a20;--ink:#f1f3f6;--muted:#9ba3ae;--line:#2a303a;--accent:#3cc6d4;
+      --tap:44px;--pad:clamp(12px,3.5vw,20px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;padding:0;max-width:100%}
+body{background:radial-gradient(1200px 600px at 75% -10%,#1b2b33 0%,transparent 60%),var(--bg);
+     background-attachment:fixed;font-feature-settings:"palt";
+     color:var(--ink);line-height:1.6;-webkit-text-size-adjust:100%;
+     font-family:-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:var(--pad)}
+h1{font-size:clamp(20px,5.6vw,28px);font-weight:800;letter-spacing:.02em;margin:0 0 8px}
+a{color:var(--accent);text-underline-offset:3px}
+h2{font-size:clamp(15px,4vw,18px);margin:28px 0 8px}
+p{margin:8px 0}
+.lead{color:var(--muted);font-size:14px}
+.model{margin-top:18px;padding:var(--pad);background:var(--panel);
+       border:1px solid var(--line);border-radius:12px}
+.model h3{margin:0 0 2px;font-size:16px}
+.model .gen{color:var(--muted);font-size:12px;margin:0 0 10px}
+ul.colors{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ul.colors a{display:flex;align-items:center;gap:12px;min-height:var(--tap);
+            padding:6px 10px;border:1px solid var(--line);border-radius:10px;
+            text-decoration:none;color:inherit}
+.sw{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:1px solid #0003}
+.nm{font-weight:700}
+.sale{display:inline-block;font-size:.8em;font-weight:normal;color:var(--muted);margin-left:.4em}
+.no{color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px}
+.go{margin-left:auto;color:var(--accent);font-size:13px;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+th{background:var(--panel)}
+.scroller{overflow-x:auto}
+.note{font-size:12px;color:var(--muted);background:var(--panel);border:1px solid var(--line);
+      border-radius:10px;padding:12px;margin-top:12px}
+.note b{color:var(--ink)}
+footer{padding:var(--pad);font-size:11px;color:var(--muted)}
+footer a{display:inline-flex;align-items:center;min-height:var(--tap);color:var(--accent)}
+.maker-credit{display:flex;justify-content:center;align-items:center;gap:8px;margin:16px 0 0;font-size:11px;color:var(--muted)}
+.maker-credit i{width:28px;height:32px;flex:none;background:currentColor;-webkit-mask:var(--dv-mark) center/contain no-repeat;mask:var(--dv-mark) center/contain no-repeat}
+:root{--dv-mark:url("data:image/png;base64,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")}
+.back{display:inline-flex;align-items:center;min-height:var(--tap);color:var(--accent)}
+.try-color{display:inline-flex;align-items:center;min-height:var(--tap);min-width:var(--tap)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../">← 色の組み合わせシミュレーターへ</a>
+<h1>ファンの色一覧（色番・公式カラー名）</h1>
+<p class="lead">バートル AIRCRAFT / 空調服(R) / COVELL のファンユニットのカラー展開です。色をタップすると、その色をセットしたシミュレーターが開きます。</p>
+<section class="model">
+<h3>AC10-1 ファンユニット</h3>
+<p class="gen">2026 年モデル・1 色</p>
+<ul class="colors">
+<li><a href="../?fan=burtle-ac10-1-35"><span class="sw" style="background:#2B2F30"></span><span><span class="nm">ブラック</span><br><span class="no">色番 35 ／ #2B2F30</span></span><span class="go">この色で見る →</span></a></li>
+</ul></section>
+<section class="model">
+<h3>AC10-2 カラーファンユニット</h3>
+<p class="gen">2026 年モデル・6 色</p>
+<ul class="colors">
+<li><a href="../?fan=burtle-ac10-2-64"><span class="sw" style="background:#343338"></span><span><span class="nm">アーバンブラック</span><br><span class="no">色番 64 ／ #343338</span></span><span class="go">この色で見る →</span></a></li>
+<li><a href="../?fan=burtle-ac10-2-67"><span class="sw" style="background:#29C0D1"></span><span><span class="nm">マーリン</span><br><span class="no">色番 67 ／ #29C0D1</span></span><span class="go">この色で見る →</span></a></li>
+<li><a href="../?fan=burtle-ac10-2-70"><span class="sw" style="background:#9D202E"></span><span><span class="nm">スパイダーレッド</span><br><span class="no">色番 70 ／ #9D202E</span></span><span class="go">この色で見る →</span></a></li>
+<li><a href="../?fan=burtle-ac10-2-72"><span class="sw" style="background:#322826;box-shadow:inset 0 0 0 3px #B2956D"></span><span><span class="nm">メタリックゴールド</span><br><span class="no">色番 72 ／ #322826</span></span><span class="go">この色で見る →</span></a></li>
+<li><a href="../?fan=burtle-ac10-2-90"><span class="sw" style="background:#E84272"></span><span><span class="nm">ハニーピンク</span><br><span class="no">色番 90 ／ #E84272</span></span><span class="go">この色で見る →</span></a></li>
+<li><a href="../?fan=burtle-ac10-2-99"><span class="sw" style="background:#21406C"></span><span><span class="nm">オーシャンブルー</span><br><span class="no">色番 99 ／ #21406C</span></span><span class="go">この色で見る →</span></a></li>
+</ul></section>
+<section class="model">
+<h3>AC09-2 カラーファンユニット</h3>
+<p class="gen">2025 年モデル・5 色</p>
+<ul class="colors">
+<li><a href="../?fan=burtle-ac09-2-64"><span class="sw" style="background:#232429"></span><span><span class="nm">アーバンブラック</span><br><span class="no">色番 64 ／ #232429</span></span><span class="go">この色で見る →</span></a></li>
+<li><a href="../?fan=burtle-ac09-2-72"><span class="sw" style="background:#AE8C2B"></span><span><span class="nm">メタリックゴールド</span><br><span class="no">色番 72 ／ #AE8C2B</span></span><span class="go">この色で見る →</span></a></li>
+<li><a href="../?fan=burtle-ac09-2-86"><span class="sw" style="background:#B11314"></span><span><span class="nm">レッド</span><br><span class="no">色番 86 ／ #B11314</span></span><span class="go">この色で見る →</span></a></li>
+<li><a href="../?fan=burtle-ac09-2-56"><span class="sw" style="background:#606F74"></span><span><span class="nm">ミドルグレー</span><br><span class="no">色番 56 ／ #606F74</span></span><span class="go">この色で見る →</span></a></li>
+<li><a href="../?fan=burtle-ac09-2-19"><span class="sw" style="background:#688B6D"></span><span><span class="nm">ザック</span><br><span class="no">色番 19 ／ #688B6D</span></span><span class="go">この色で見る →</span></a></li>
+</ul></section>
+<section class="model">
+<h3>AC08-2 カラーファンユニット</h3>
+<p class="gen">2024 年モデル・4 色</p>
+<ul class="colors">
+<li><a href="../?fan=burtle-ac08-2-64"><span class="sw" style="background:#2E2A27"></span><span><span class="nm">アーバンブラック</span><br><span class="no">色番 64 ／ #2E2A27</span></span><span class="go">この色で見る →</span></a></li>
+<li><a href="../?fan=burtle-ac08-2-67"><span class="sw" style="background:#49423D"></span><span><span class="nm">マーリン</span>（柄）<br><span class="no">色番 67</span></span><span class="go">この色で見る →</span></a></li>
+<li><a href="../?fan=burtle-ac08-2-72"><span class="sw" style="background:#C28B4B"></span><span><span class="nm">メタリックゴールド</span><br><span class="no">色番 72 ／ #C28B4B</span></span><span class="go">この色で見る →</span></a></li>
+<li><a href="../?fan=burtle-ac08-2-76"><span class="sw" style="background:#644F9E"></span><span><span class="nm">ジェットパープル</span><br><span class="no">色番 76 ／ #644F9E</span></span><span class="go">この色で見る →</span></a></li>
+</ul></section>
+<section class="model">
+<h3>FA25112 ワンタッチファン（25V）</h3>
+<p class="gen">3 色</p>
+<ul class="colors">
+<li><a href="../?fan=kuchofuku-fa25112-K50"><span class="sw" style="background:#D8D8D0"></span><span><span class="nm">グレー</span><br><span class="no">色番 K50 ／ #D8D8D0</span></span><span class="go">この色で見る →</span></a></li>
+<li><a href="../?fan=kuchofuku-fa25112-K90"><span class="sw" style="background:#19181E"></span><span><span class="nm">ブラック</span><br><span class="no">色番 K90 ／ #19181E</span></span><span class="go">この色で見る →</span></a></li>
+<li><a href="../?fan=kuchofuku-fa25112-N50"><span class="sw" style="background:#2B2D78"></span><span><span class="nm">ブルー</span><br><span class="no">色番 N50 ／ #2B2D78</span></span><span class="go">この色で見る →</span></a></li>
+</ul></section>
+<section class="model">
+<h3>FA01012 ワンタッチファン（14.4V）</h3>
+<p class="gen">2 色</p>
+<ul class="colors">
+<li><a href="../?fan=kuchofuku-fa01012-K70"><span class="sw" style="background:#5F6058"></span><span><span class="nm">チャコールグレー</span><br><span class="no">色番 K70 ／ #5F6058</span></span><span class="go">この色で見る →</span></a></li>
+<li><a href="../?fan=kuchofuku-fa01012-R70"><span class="sw" style="background:#D2483E"></span><span><span class="nm">レッド</span><br><span class="no">色番 R70 ／ #D2483E</span></span><span class="go">この色で見る →</span></a></li>
+</ul></section>
+<section class="model">
+<h3>36V ファン（2026）</h3>
+<p class="gen">2026 年モデル・7 色</p>
+<ul class="colors">
+<li><a href="../?fan=covell-fan36-black-pattern"><span class="sw" style="background:#151424"></span><span><span class="nm">ブラック柄付き</span><br><span class="no">#151424</span></span><span class="go">この色で見る →</span></a></li>
+<li><a href="../?fan=covell-fan36-black"><span class="sw" style="background:#423F46"></span><span><span class="nm">ブラック</span><br><span class="no">#423F46</span></span><span class="go">この色で見る →</span></a></li>
+<li><a href="../?fan=covell-fan36-orange"><span class="sw" style="background:#F75F5C"></span><span><span class="nm">オレンジ</span><br><span class="no">#F75F5C</span></span><span class="go">この色で見る →</span></a></li>
+<li><a href="../?fan=covell-fan36-red"><span class="sw" style="background:#BD282A"></span><span><span class="nm">レッド</span><br><span class="no">#BD282A</span></span><span class="go">この色で見る →</span></a></li>
+<li><a href="../?fan=covell-fan36-pink"><span class="sw" style="background:#F4CCCC"></span><span><span class="nm">ピンク</span><br><span class="no">#F4CCCC</span></span><span class="go">この色で見る →</span></a></li>
+<li><a href="../?fan=covell-fan36-purple"><span class="sw" style="background:#6A52B0"></span><span><span class="nm">パープル</span><br><span class="no">#6A52B0</span></span><span class="go">この色で見る →</span></a></li>
+<li><a href="../?fan=covell-fan36-yellow"><span class="sw" style="background:#FFE685"></span><span><span class="nm">イェロー</span><br><span class="no">#FFE685</span></span><span class="go">この色で見る →</span></a></li>
+</ul></section>
+<h2 id="year">同じ色名でも、年式で中身が変わります</h2>
+<p class="lead">色名は年式をまたいで同じものを意味しません。実測した値が食い違っている組み合わせだけを並べています。</p>
+<div class="scroller"><table><thead><tr><th>色名</th><th>機種（年式）</th><th>実測した見え方</th></tr></thead><tbody>
+<tr><td rowspan="2">マーリン</td><td>AC10-2 カラーファンユニット（2026）</td><td>単色 #29C0D1<br><a class="try-color" href="../?fan=burtle-ac10-2-67">この色を試す</a></td></tr>
+<tr><td>AC08-2 カラーファンユニット（2024）</td><td>柄（単色では表せません）<br><a class="try-color" href="../?fan=burtle-ac08-2-67">この色を試す</a></td></tr>
+<tr><td rowspan="3">メタリックゴールド</td><td>AC10-2 カラーファンユニット（2026）</td><td>本体 #322826 ＋ レタリング #B2956D<br><a class="try-color" href="../?fan=burtle-ac10-2-72">この色を試す</a></td></tr>
+<tr><td>AC09-2 カラーファンユニット（2025）</td><td>単色 #AE8C2B<br><a class="try-color" href="../?fan=burtle-ac09-2-72">この色を試す</a></td></tr>
+<tr><td>AC08-2 カラーファンユニット（2024）</td><td>単色 #C28B4B<br><a class="try-color" href="../?fan=burtle-ac08-2-72">この色を試す</a></td></tr>
+</tbody></table></div>
+<h2>載せていないもの</h2>
+<p class="note"><b>人気色の順位は載せていません。</b>販売数のデータを持っていないためです。推測で順位を書くくらいなら、空欄のままにします。<br><b>「どの色が涼しいか」も載せていません。</b>自分で実測していないためです。</p>
+<div class="note"><b>色について</b>：本サイトの色は<b>商品画像をもとにしたシミュレーション</b>です。実際の色合いとは微妙に異なる場合があります。
+      モニタや照明でも見え方が変わるため、最終判断は公式サイト・店頭でご確認ください。画面の色は参考表示であり、実物の生地色を保証するものではありません。
+      <br><b>柄について</b>：柄物は<b>ベースカラーのみ</b>を表示しています。柄そのものは再現していません。実際の柄は「商品画像」タブか、公式・販売店の商品画像でご確認ください。
+      <br><b>形について</b>：ウェアの形は描いていません。商品画像がある色では<b>販売店の商品画像をそのまま</b>表示します。
+      その上に置いているファンの絵は<b>当サイトが描いたもの</b>で、商品には含まれません。位置と大きさはご自身で合わせた見え方であり、実際の取り付け位置とは一致しません。<br><b>互換性について</b>：この判定は参考情報です。メーカーの公式仕様を確認し、実際の使用は自己責任でご判断ください。</div>
+<p><a class="back" href="../">← 色の組み合わせシミュレーターへ</a></p>
+</div>
+<footer>
+
+データ更新: 2026-12-11<br>
+
+本サイトは個人が運営しており、ウェア・デバイスの各メーカーとは関係がありません。<br>
+
+<!-- Rakuten Web Services Attribution Snippet FROM HERE -->
+    <a href="https://developers.rakuten.com/" target="_blank">Supported by Rakuten Developers</a>
+    <!-- Rakuten Web Services Attribution Snippet TO HERE -->
+<p class="maker-credit"><i aria-hidden="true"></i>Created by DIALOGUE &amp; VOLTS</p>
+</footer>
+<script>
+const context = new URLSearchParams(location.search);
+for (const link of document.querySelectorAll('a[href^="../"]')) {
+  const target = new URL(link.href);
+  for (const key of ["wear", "battery"]) {
+    if (context.has(key)) target.searchParams.set(key, context.get(key));
+  }
+  link.href = target.href;
+}
+</script>
+</body>
+</html>

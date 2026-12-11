@@ -6,15 +6,12 @@
 <!-- タイトル・h1・ドメインに「空調服」は置かない（計画書 5-0-2）。
      権利者が「当社製品でないものはファン付きウェア等と表記してほしい」と名指しで
      要請しているため、本文での指示的言及＋権利表記のみに留める（フッター参照）。 -->
-<title>ファン付きウェアの色の組み合わせシミュレーター</title>
+<title>カラくみ！｜ファン付きウェア × ファン 色の組み合わせシミュレーター</title>
 <meta name="description" content="ウェアの色とファンの色を選んで、組み合わせの見え方をその場で確認できます。持っているバッテリーで今年のファンが使えるかの互換判定つき。バートル AIRCRAFT 対応。">
-<!-- 中身と名前が固まるまでは検索結果に出さない（計画書 5-0: 命名はキーワード計測の後）。
-     公開判断が出たらこの1行を消す。 -->
-<meta name="robots" content="noindex">
 <!-- 5-2: 状態を含む URL・OG 画像・スマホ表示崩れゼロ が SNS 拡散の前提。
      og:url / og:image はドメイン確定時（5-0）に差し替える。 -->
 <meta property="og:type" content="website">
-<meta property="og:title" content="ファン付きウェアの色の組み合わせシミュレーター">
+<meta property="og:title" content="カラくみ！｜ファン付きウェア × ファン 色の組み合わせシミュレーター">
 <meta property="og:description" content="ウェア色 × ファン色の見え方をその場で確認。世代跨ぎの互換判定つき。">
 <meta property="og:url" content="https://jellycotton.github.io/fanwear-color-simulator-web/">
 <meta property="og:image" content="https://jellycotton.github.io/fanwear-color-simulator-web/og.png">
@@ -44,7 +41,18 @@
      安全側の分岐（🔴 で購入導線を消す）が効かなくなるので明示的に勝たせる。 */
   [hidden] { display: none !important; }
   /* 袖は既定で非表示。JS が型に応じて inline style で出す（SVG に hidden は効かない） */
-  .sleeves { display: none; }
+  /* 色そのものを見せる面。ウェアの形は描かない（商品画像タブが担う）。 */
+  .swatch { max-width: 340px; margin: 0 auto; }
+  .swFill {
+    height: 30svh; min-height: 160px; border-radius: 12px;
+    border: 1px solid var(--line); box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center;
+  }
+  /* HEX を持たない色（柄で地色も取れていない等）は、色を出さずに出せないことを見せる。 */
+  .swFill[data-na="1"] { background-image: repeating-linear-gradient(45deg,
+    #d8dbdf 0 8px, #b9bec6 8px 16px); }
+  .swFan { width: 84%; max-height: 88%; height: auto; display: block;
+           filter: drop-shadow(0 2px 5px rgba(0,0,0,.3)); }
   html, body { margin: 0; padding: 0; max-width: 100%; }
   body {
     background: var(--bg); color: var(--ink);
@@ -63,19 +71,20 @@
     padding: var(--pad) var(--pad) 8px;
   }
   .stage { width: 100%; max-width: 340px; margin: 0 auto; display: block; }
-  /* M4: 寸法は viewBox 任せ。ただし固定表示なので画面の高さを食い過ぎないよう上限を掛ける
-     （実測: 上限なしだと 390x844 で preview が 515px = 画面の61% を占有し、操作域が残らない）。
-     svh を使うのは iOS の URL バー伸縮で高さが動くため。 */
-  .stage svg { width: 100%; height: auto; max-height: 38svh; display: block; margin: 0 auto; }
 
   .selected {
     display: flex; flex-wrap: wrap; gap: 4px 10px;
     justify-content: center; align-items: baseline;
     font-size: clamp(13px, 3.6vw, 15px);
-    margin-top: 6px; min-height: 3.2em;
+    margin-top: 6px; min-height: 2.6em;
   }
   .selected b { font-weight: 700; }
   .selected .code { color: var(--muted); font-variant-numeric: tabular-nums; }
+  /* サイト名。プレビューは上部に固定されるので、名前はその上に置いてスクロールで流す */
+  .site-head { text-align: center; padding: 10px 0 8px; }
+  .site-head h1 { margin: 0; font-size: clamp(16px, 4.6vw, 22px); line-height: 1.4; }
+  .site-head p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .src a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--accent); }
 
   .pattern-note {
     margin: 6px auto 0; max-width: 34em;
@@ -108,6 +117,88 @@
     position: absolute; inset: 3px; border-radius: 50%; display: block;
     background: var(--c, #ccc);
   }
+  /* 保存した組み合わせのチップ。**外側の輪がウェア色、内側の丸がファン色。**
+     色見本と同じ語彙のまま「2色で1つ」を表す（文字を詰めない: M3 / 2-2 の帰結）。 */
+  .chip.combo em { position: absolute; inset: 13px; border-radius: 50%; display: block;
+                   background: var(--f, #333); box-shadow: 0 0 0 1px #ffffffb0; }
+  .savedItem { display: grid; justify-items: center; gap: 8px; flex: none; padding: 12px 12px 4px 4px; }
+  /* お気に入りの削除（2026-12-11 ユーザー指示: 丸の右上に × を置く）。見た目は小さく、
+     当たり判定は ::before で 44px に広げる */
+  .favThumb { position: relative; }
+  .favDel {
+    position: absolute; top: -10px; right: -12px; z-index: 1;
+    width: 26px; height: 26px; padding: 0; border-radius: 50%;
+    display: grid; place-items: center; font-size: 14px; line-height: 1; cursor: pointer;
+    border: 1px solid var(--line); background: var(--panel2, var(--panel)); color: var(--ink);
+  }
+  /* 当たり判定は外側（上と右）へだけ広げる。四方に広げると丸の中心まで覆い、丸を押すと削除された */
+  .favDel::before { content: ""; position: absolute; top: -18px; right: -18px; bottom: 0; left: 0; }
+  .compareBar { justify-content: center; margin-top: 8px; }
+  .comparing .preview > :not(#shotFrame, #compareBar, #selected, #wearColorNote, #patternNote, #shopCredit, #shopNote, #photoEmpty),
+  .comparing > section:not(#bookmarks) { display: none; }
+  /* 2026-12-11: 比較中は記録した状態をそのまま見せる（色見本だけにしない）。見るだけなので触らせない */
+  .comparing #shotFrame { pointer-events: none; }
+  #fanCount .seg, #fanPick .seg, .compareBar .seg { min-width: var(--tap); }
+  .share .src { overflow-wrap: anywhere; }
+  /* 保存ボタンはプレビューの左上に浮かせる（縦を食わせない）。
+     色面の上に乗るので、地の色に負けないよう背景を持たせる。 */
+  /* 画像の右横の縦の列。枠（#shotFrame）の右外に出す。枠の幅はこの列のぶん（64px）空けておく */
+  .side-tools {
+    position: absolute; left: 100%; top: 0; z-index: 6; margin-left: 8px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  /* 列の幅は 56px に固定（拡大中は「閉じる」の3文字になる。枠は列＋すき間のぶん 64px 空ける） */
+  .side-tools .seg { width: 56px; padding: 0; white-space: nowrap; }
+  .seg.star { font-size: 20px; background: var(--panel); }
+  .seg.star[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+  /* 拡大ボタン。保存と対になる右上に浮かせる（行にすると固定プレビューが太る） */
+  .seg.expand { background: var(--panel); font-size: 13px; }
+  /* 拡大表示。プレビューを画面いっぱいに広げる。中の要素はそのまま使うので、
+     ファンの位置・画像の操作・比較は通常表示と同じに動く（位置は枠に対する % で持っている） */
+  .preview.expanded {
+    position: fixed; inset: 0; z-index: 100; overflow-y: auto; overscroll-behavior: contain;
+    padding: var(--pad);
+  }
+  .preview.expanded #shotFrame, .preview.expanded .stage, .preview.expanded .swatch,
+  .preview.expanded .canvasBox, .preview.expanded .shopStrip { max-width: min(100%, 960px); }
+  .preview.expanded .swFill { height: calc(100svh - 230px); }
+  .preview.expanded .canvasBox { max-height: calc(100svh - 230px); }
+  /* スクロールバーの溝を最初から出しておく。入り口から本体に入った瞬間や、拡大表示の開け閉めで
+     スクロールバーが出入りして、画面の幅が変わる（中身が横にずれる）のを防ぐ。
+     scrollbar-gutter: stable はスクロールする中身が無いと場所を取らなかった（Chrome で実測）ので使わない。
+     拡大中もページの溝は残し、背面のスクロールは .preview.expanded の overscroll-behavior で止める */
+  html { overflow-y: scroll; }
+  /* 拡大中の操作パネル。画像とファンの大きさをその場で変えられるよう、下の節の操作を移して出す */
+  .expandSide { display: none; }
+  .preview.expanded .expandSide {
+    display: block; margin-top: 12px; padding: 12px var(--pad);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+  }
+  .expandSide .composer { margin-top: 0; }
+  .composer.off > :not(.adjust-off) { opacity: .4; }
+  .adjust-off { margin: 0 0 8px; color: var(--ink); }
+  /* 狭い画面では、画像を画面の半分に抑えて、すぐ下に操作パネルを置く（スクロールせずに大きさを変えられる） */
+  @media (max-width: 759px) {
+    .preview.expanded { display: flex; flex-direction: column; }
+    .preview.expanded > * { order: 4; }
+    .preview.expanded > #shotFrame { order: 1; width: 100%; }
+    .preview.expanded > .shopStrip { order: 2; width: 100%; flex: none; }
+    .preview.expanded > .expandSide { order: 3; }
+    .preview.expanded .swFill { height: 50svh; }
+    .preview.expanded .canvasBox { max-height: 50svh; }
+  }
+  @media (min-width: 760px) {
+    .preview.expanded { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+                        column-gap: 20px; align-content: start; }
+    .preview.expanded > * { grid-column: 1; }
+    /* グリッドの中で margin:auto を持つ子は中身の幅に縮む（画像枠が 2px になった）ので幅を明示する */
+    .preview.expanded > #shotFrame, .preview.expanded > .shopStrip { width: 100%; }
+    /* 横スクロールの列はグリッドの行で高さが潰れる（12px になった）。候補画像 56px＋余白を確保する */
+    .preview.expanded > .shopStrip { min-height: 68px; }
+    .preview.expanded > .expandSide { grid-column: 2; grid-row: 1 / span 20; align-self: start;
+                                      position: sticky; top: 0; margin-top: 0; }
+  }
+
   .chip[aria-pressed="true"] { border-color: var(--ink); }
   .chip[aria-pressed="true"]::after {
     content: ""; position: absolute; inset: -6px; border-radius: 50%;
@@ -120,13 +211,68 @@
     background: repeating-linear-gradient(45deg, #d8dbdf 0 5px, #b9bec6 5px 10px);
   }
 
+  .fanChoices {
+    display: grid; gap: 10px; margin-top: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.5rem), 1fr));
+  }
+  .fanChoice {
+    display: flex; flex-direction: column; align-items: stretch; gap: 4px;
+    min-width: var(--tap); min-height: var(--tap); padding: 0;
+    background: transparent; border: 0; color: inherit; font: inherit;
+    font-size: .875rem; line-height: 1.4; overflow-wrap: anywhere; cursor: pointer;
+  }
+  .fanSample {
+    position: relative;
+    display: grid; place-items: center; padding: 6%; border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--wear-base, repeating-linear-gradient(45deg, #d8dbdf 0 5px, #b9bec6 5px 10px));
+  }
+  .fanSample svg { display: block; width: 56%; height: auto; }
+  /* 販売終了は色面の隅に小さな横棒で示す。選択中の外枠とは重ねない。 */
+  .saleMark {
+    display: inline-block; width: 1em; height: 1em; border-radius: 50%;
+    border: 1px solid white; box-shadow: 0 0 0 1px #333;
+    background: linear-gradient(white, white) center / 58% 2px no-repeat #333;
+    vertical-align: -.1em;
+  }
+  .chip .saleMark, .fanSample .saleMark {
+    position: absolute; right: 2px; bottom: 2px; font-size: 12px;
+  }
+  .chips:not(:has(.saleMark)) + .saleLegend, .fanChoices:not(:has(.saleMark)) + .saleLegend { display: none; }
+  .fanChoice[aria-pressed="true"] .fanSample { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .fanChoice[aria-pressed="true"] { font-weight: 700; }
+  .fanListLink { display: inline-flex; align-items: center; min-height: var(--tap); margin-top: 6px; }
+
   .segs { display: flex; flex-wrap: wrap; gap: 8px; }
   .seg {
-    min-height: var(--tap); padding: 0 14px;   /* M3 */
+    /* label にも同じ見た目を使う（file input を隠して label で受ける）ため
+       inline-flex にしておく。inline のままだと min-height が効かず M3 を割る。 */
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: var(--tap); padding: 6px 14px;   /* M3 */
+    /* ⚠️ **画面より長い型番名がある。**flex アイテムは既定 `min-width:auto` で
+       max-content 幅のまま縮まないため、`AC1196 フーディ半袖ジャケット` が右へはみ出していた
+       （ブランド名を足してさらに長くなった）。ページ本体は横スクロールさせない（2-0）ので、
+       縮んで折り返せるようにする。min-height があるので1行のときの見た目は変わらない。 */
+    max-width: 100%; min-width: 0; text-align: center;
     border: 1px solid var(--line); border-radius: 999px;
     background: transparent; color: var(--ink); font-size: 14px; cursor: pointer;
   }
   .seg[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+
+  /* --- メーカーのタブ（ウェアの型番が社数ぶん増えるため） ---
+     型番を1列に並べると、3社12型番の時点で折り返し4行になる。**タブはメーカー**で、
+     ブランド名（Z-DRAGON 等）はボタン側に出す。ブランドをタブにすると、1社1ブランドの
+     会社とブランドが3つある自重堂が同じ階層に並んで軸が混ざる。
+     ピル（.seg）と同じ見た目にすると2段とも同じものに見えるので、下線タブにする。 */
+  .tabs { gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+  .tabs .seg {
+    border: 0; border-radius: 0; padding: 0 12px;
+    border-bottom: 2px solid transparent; color: var(--muted);
+  }
+  .tabs .seg[aria-pressed="true"] {
+    background: transparent; color: var(--ink);
+    border-bottom-color: var(--ink); font-weight: 700;
+  }
 
   /* --- 結果パネル（互換性は主役ではなく、組み合わせ結果に添える情報） --- */
   .verdict { display: flex; gap: 10px; align-items: flex-start; }
@@ -134,7 +280,9 @@
   .verdict .body { flex: 1; min-width: 0; }
   .verdict .head { font-weight: 700; }
   .verdict .detail { font-size: 13px; color: var(--muted); }
-  .src { font-size: 11px; color: var(--muted); word-break: break-all; }
+  /* 🆕 2026-08-13: 11px は 390px 幅で読み切れなかった。注記・出典は「読ませる前提」の
+     文言なので 12px にする（12px 未満は iOS で自動ズームの対象にもなる）。 */
+  .src { font-size: 12px; color: var(--muted); word-break: break-all; }
 
   .cta {
     display: flex; align-items: center; justify-content: center;
@@ -142,6 +290,22 @@
     border-radius: 10px; background: var(--accent); color: #fff;
     text-decoration: none; font-weight: 700; font-size: 15px;
   }
+
+  /* 2本目以降のリンク（ファン）は主役ではないので枠線だけにする。
+     同じ強さの CTA が2つ並ぶと、どちらを押せばいいか分からなくなる。 */
+  .cta.sub { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .buyRow { margin-top: 12px; }
+  .pr-note { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; font-size: 14px; color: var(--ink); }
+  .pr-note b { flex: none; padding: 1px 6px; border: 1px solid currentColor; border-radius: 4px; font-size: 12px; letter-spacing: .06em; }
+  #buyMemo { width: 100%; font: inherit; }
+  .buyRow .src { display: block; margin-top: 4px; }
+  /* 「楽天に出品なし」= 3段目。買えないことを隠さず出す枠（→ 2-4-2 ④） */
+  .nostock {
+    margin-top: 12px; padding: 12px;
+    border: 1px dashed var(--line); border-radius: 10px;
+    font-size: 13px; color: var(--muted);
+  }
+  .nostock a { color: var(--accent); display: inline-flex; align-items: center; min-height: var(--tap); }
 
   /* 🔴 時の代替導線。購入 CTA の位置に、抑制されたトーンで出す */
   .altpath {
@@ -161,163 +325,556 @@
   }
   .share { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
   .share button { min-height: var(--tap); }
-  footer { padding: var(--pad); font-size: 11px; color: var(--muted); }
+
+  /* --- 手持ち画像にファンを置く（計画書 2-1-3 ソース3）---
+     画像はこの端末から出さない。読み込みは FileReader、合成は CSS の重ね置きだけで、
+     canvas へ焼くことも保存することもしない（保存はユーザー自身のスクショに任せる）。 */
+  .privacy {
+    font-size: 12px; margin: 0 0 10px; padding: 10px 12px;
+    border-radius: 8px; border: 1px solid var(--line); background: var(--panel);
+  }
+  .privacy b { color: var(--ink); }
+  .filerow { display: flex; flex-wrap: wrap; gap: 8px; }
+  .photoPicker { position: relative; }
+  .photoPicker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .photoPicker:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .composer { margin-top: 12px; }
+  /* .stage は display:block を明示しているので、hidden 属性だけでは消えない。 */
+  .stage[hidden], .canvasBox[hidden] { display: none; }
+
+  /* 実物画像はファン欄に置き、プレビューに移したときだけ枠内に重ねる。 */
+  .fanShot {
+    position: relative; margin: 0; min-width: var(--tap);
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  #shotHome .fanShot { margin-top: 10px; }
+  #shotFrame { position: relative; max-width: 340px; margin: 0 auto; }
+  /* 狭い画面では右に余白が無いので、枠をボタンの列のぶん狭め、枠と列をひとまとまりで中央に置く（はみ出し防止） */
+  @media (max-width: 959px) {
+    .preview:not(.expanded) > #shotFrame { max-width: min(340px, calc(100% - 64px)); left: -32px; }
+  }
+  /* 枠と右横のボタンの列をひとまとまりで中央に置く（枠を列の半分だけ左へずらす） */
+  .preview.expanded #shotFrame { max-width: min(calc(100% - 64px), 960px); left: -32px; }
+  .comparing .side-tools { display: none; }
+  /* 拡大中は後ろの箱へ移っても見えない（調整の部品は横のパネルに出ている）ので、移動のボタンは出さない */
+  .preview.expanded .jump { display: none; }
+  /* 狭い画面では、画像が列（ボタン5つ＝252px）より低いと列が下の候補やタブに重なるので、枠を列の高さ以上にする */
+  @media (max-width: 959px) {
+    .preview:not(.expanded) > #shotFrame { min-height: calc(var(--tap) * 5 + 8px * 4); }
+  }
+  #shotFrame > .fanShot { position: absolute; z-index: 7; max-height: 100%; }
+  #shotFrame > .fanShot[data-credit="above"] { flex-direction: column-reverse; }
+  .fanShot[data-drag="1"] { z-index: 11; }
+  .fanShot[data-drag="1"] .shotImg { cursor: grabbing; }
+  .fanShot .shotImg {
+    display: flex; min-height: var(--tap);
+    touch-action: none; cursor: grab; user-select: none;
+    border: 1px solid var(--line);
+    background: #fff;
+    box-shadow: 0 1px 6px #0000001f;
+  }
+  /* 計画書 2-4-2 ⑥。サイズ変更のみ可。切り抜き・object-fit: cover・透過は禁止。
+     出所（店名と商品ページ）を必ず添え、縮小時も画像全体を見せる。 */
+  .fanShot img { width: 100%; object-fit: contain; display: block; }
+  /* 出所の表示は**規約上の必須**（2-4-2 ⑥）。動かせるようにした結果、暗い色面の上に
+     重なる位置にも置ける。地の色に依存して読めなくなる書き方はできないので、
+     文字影ではなく**背景を敷く**。 */
+  .fanShot figcaption {
+    position: relative; align-self: flex-start;
+    display: flex; align-items: center; gap: .35em;
+    font-size: 11px; line-height: 1.35; color: var(--muted);
+    padding: 1px 4px; border-radius: 4px;
+    background: var(--panel); overflow-wrap: anywhere;
+    /* 店名と枚数には画像より広い幅を取り、長い店名も省略しない。 */
+    flex: none; width: max-content; max-width: min(18rem, 88vw);
+  }
+  /* 出所リンクは見た目が小さいままで良いが、**指で押せる高さ**が要る（M3）。
+     見た目を変えずに当たり判定だけ広げる。 */
+  .fanShot .shotCount { flex: none; white-space: nowrap; }
+  .fanShot figcaption a {
+    color: var(--muted); display: inline-flex; align-items: center;
+    min-height: var(--tap); min-width: var(--tap); max-width: 100%;
+  }
+  /* 実物画像の操作行（大きさ・位置戻し）。ファンの節の中に置く。 */
+  .shotCtl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+  .shotCtl label { font-size: 12px; color: var(--muted); flex: 0 0 auto; }
+  .shotCtl input[type="range"] { flex: 1 1 6rem; min-width: 6rem; min-height: var(--tap); }
+  /* 390px 幅で「プレビューに置く」が2行に折れていた。文字は折らず、狭い画面ではボタンごと次の行へ送る。 */
+  .shotCtl .seg { flex: 0 0 auto; white-space: nowrap; }
+  /* 商品画像の候補。横スクロールの一列。縦に積むとプレビューの高さを食う。 */
+  .shopStrip { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0; max-width: 340px; margin: 0 auto; }
+  .shopStrip[hidden] { display: none; }
+  .shopStrip button {
+    flex: 0 0 auto; width: 56px; height: 56px; padding: 0; border-radius: 8px;
+    border: 2px solid var(--line); background: #fff; overflow: hidden; cursor: pointer;
+  }
+  .shopStrip button[aria-pressed="true"] { border-color: #111; }
+  .shopStrip img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .canvasBox {
+    /* プレビュー枠を svg と取り合うので、寸法の作法を揃える（M4 の 38svh 上限）。
+       縦長の画像をそのまま置くと操作域が残らない。 */
+    max-width: 340px; max-height: 38svh; margin: 0 auto;
+    position: relative; overflow: hidden;
+    container-type: inline-size; min-height: calc(var(--tap) + 2px);
+    border: 1px solid var(--line); border-radius: 10px;
+    background: #0000000d;
+    touch-action: none;          /* ドラッグをブラウザのスクロールに取られない */
+    user-select: none; -webkit-user-select: none;
+  }
+  /* pointer-events を切ると、ブラウザ標準の画像ドラッグ（禁止マークの出るやつ）が
+     そもそも始まらない。当たり判定は canvasBox 側で取るので困らない。 */
+  .canvasBox img {
+    display: block; width: 100%; height: auto; transform-origin: 50% 50%;
+    pointer-events: none; -webkit-user-drag: none; user-select: none;
+  }
+  .fanOverlay {
+    position: absolute; transform: translate(-50%, -50%);
+    display: grid; place-items: center; width: max(var(--tap), var(--fan-size)); aspect-ratio: 1;
+    cursor: grab; touch-action: none;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,.35));   /* 影は黒。色データには掛けない */
+  }
+  .fanOverlay svg { display: block; width: var(--fan-size); height: auto; pointer-events: none; }
+  .fanOverlay[data-drag="1"] { cursor: grabbing; }
+  .fanOverlay[hidden] { display: none; }
+  /* 「個別の色」の対象がどれかを絵の上で示す。番号ボタンだけだと画像上で対応が取れない。 */
+  .fanOverlay[data-sel="1"]::after {
+    content: ""; position: absolute; width: calc(var(--fan-size) * 1.12); aspect-ratio: 1; border-radius: 50%;
+    border: 2px dashed rgba(255,255,255,.9); pointer-events: none;
+  }
+  .ctl { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 13px; }
+  .ctl span { flex: 0 0 6.5em; color: var(--muted); }
+  /* M3: つまみだけでなく行全体を 44px 確保する */
+  .ctl input[type="range"] { flex: 1; min-width: 0; height: var(--tap); }
+  /* 🆕 2026-08-13: 12px。免責と更新日は「読ませる前提」の文言（8-3）。
+     楽天のクレジット**文字列**は改変していない。変えたのは行の高さと文字サイズだけ。 */
+  footer { padding: var(--pad); font-size: 12px; color: var(--muted); }
+  /* 楽天のクレジットリンクは規定ソースを改変できない（2-4-2 ⑥）。
+     行の高さは CSS 側で確保して M3（44px）を満たす。ソースには一切触っていない。 */
+  footer a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--accent); }
+  /* 制作者表記。ロゴは黒の透過 PNG を mask にして文字と同じ色で塗る（ダークモードでも追従） */
+  .maker-credit { display: flex; justify-content: center; align-items: center; gap: 8px;
+                  margin: 16px 0 0; font-size: 11px; color: var(--muted); }
+  .maker-credit i { width: 28px; height: 32px; flex: none; background: currentColor;
+                    -webkit-mask: var(--dv-mark) center / contain no-repeat; mask: var(--dv-mark) center / contain no-repeat; }
+  :root { --dv-mark: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADcAAABACAYAAAC+/O8/AAAJLUlEQVR42s2bf4xcVRXHP29mt2XBimVpRS2lUGw1pGotUaxopaig1gClVGqCimlR0kgqoqgBqakWBQKVhoYfYhETMbFREvG3qDTGagSJogaoQCxQSLGFNlDa7sx7/rHfo4fjfTNvdma3+5LJzntz37333PPre773LozdVQPqFdv2AVnFPkc6RsdXlphUVnHAGjAYntUTAvjf7LoQ+LC7n9hLjcSVrrvndh0HvKdksjaZFcBDwKeBqSWC+Ps3AH8DCmAVMBPYKGG71lIt8Sxeg8Bq4FmgCRzvFsXavwr4NvAmtb0feAr4JjAjmKAJdq6E+g7wNuCrwB49W9SttuyaB3wN+BVwH/BH4BbgJOAzwL80YKEJTwkLYX/vBx4GLgfeJy2vl2a+GMb9KPAisFSCbHVjPA8c261gU4BbgYbruOwzBBxQ23cEDZjprg7v/An4BDAfuBm4DjgEmAv8Rdq60rXfD+TAI8BAN4IdA/xdneaafENm13QC2zM/6bcG4ezv6errQHhnG7AS+IjeXSTN/iyMYWP+tCSSVoqEA1q5QhMpKny2AT8Hzkv4ZuYs4Rm1t8kOuT7ulam+TuZbhN/t+9fNImodaq0ALlWUagD9JW2LcL8X2AW8MiFcoftn5HdIg3WZrAk7D7gL2AK8Vs/6Eov015H624BMZKsbNNcnaisv0eKZ6mtCSNoAlyU0Urix4vfUGPNGYpZ1rc571WmZYPuBnYlJHNCktwNzQj40v3tXi0nn4ZNayKeByS3SUktIBHC9CyK+Yxu0AdwA7HBayF2wKfTb2QmTeoUmGAVsJVjhgskWj5JqJYm51sKPppQEhExt6sCJwAXA4w691EIfm4A7gTc6LT6nXGmazkMwS8G73EXMBzVGLcKaeliVOCH7Pl+IYrL7zQvYBI4GDhMMspXfBRylRN6vZP8LacoWIVfQOd0tipl3TPpFgH814Db1W3cL898XXq5IeEwit9mqzQQ2tHB8byaPAsuBEzTgKiGQOfLd1HWYflsN/K4FSLDnDwPXAmdp/i/xN/vyBQWDAtgnk3l9Ca47q0Ju85PaKqEmdYD67XqzYNjTzufMd7cD09sFi5Uym88DXxYyN8d/SxCwJsdfD/wmEaZjFPNCPgesBY5MgOdYIvWF5xcFa/m1LAKZeT0VIevyjRlS71Nhgv/UimfB7jPgc23M0+cl3+Yxh1ZoUe+ZPw3K/GwRr29RsCZD/NVC4CuAJTJLm8zihBnNBv7t8l0VGBY1eYcrUOstCtJ1ztR3K6CR0G5pgj4l8XyLJnRpUP+AUHtRsSqIydYD3YcUgVPRG/025HDshjbabiuoVcaXq8PLQsV8Q0VzrFIKFcKe5ydQy0QH0huq4WZ3QF28xHazQNBcpdVe6dp9qESwfIQCNty7VwRzu8ZBOqu6O8aNlNAFW9TpQt0fL/TeDLixmYBinZiq72OjJr8o1Hf7lR+zboSzkGplzeNKjhlwd/CziNTzDoNL1J71ew/wRKgZb+/G16IjGwpZ5+izIgGYjXm6pE3OSwnWcAA7D4GmcBbyPDCrW62Z380Qk7RfKGWCCsmm01BTq/tBvTsJeLIDs7S+lopg8kEmavKqXmrtOnW6yQm90ZmJae8S/X5oCABDFTRnbZbp3cVK7j7p51rAwRI00zH5M00cYx5y30olbb+i24TizU9PdKveLrhYHx93Y08FbgrtzumF1iz8fkmd/t6tlnW80JmNrfy33OL0O1asWRFYn5OgwE9TLl02kqq6LPQPOGbpvCC0/f2kMz0znXe6vm6viFxMu/ODv3eVw1r52qka+Ang8MSq9QXkYtXyFpf4v1LB78xU96iwjYm53gtBa0GABRr0lwKo9UDTNSTEGkEyo/ZOAj7mhGp3WZ9bFWEzXzkHUNC1cLnbNcmAP5TwFda2TxsPy4X3DDoNtOAyYx+oHsxHwxRTwtkmxS5nQpQQModor+AKLcI04N0qZNsFARv3Lsd/jJpwmTMHi1xRc9Z2qXiUfbo/xQn9oqvcsxZaq4nl+q2LvD3fFa2Fv4bn5iS0ZpM9QSt+hsqU97uyf4f22IoW2jBG61jgR8CntDGZO5arp5q0KLhKA/9DkMujgrrbG0tFwLniYKoiFH+/B/ieGOcYMXumwZkCqYU2Do3Tj5zhucBmET67tPqm+bxCAvfsdMyHP3G5j15psR6q7BccKDbt1oNfzHBM1toOqvO8hEBquvt1DrPWerXHPeho6b3AZxUZy65BbRPHqrrqRkZeUtsVYo+njxSCZQnzzLXB92M5OsADwA802A49O1qbgYtFk3eSr6LgBN+2qmGiFnqBGABK0lPH/vdqCZQidYYqmluRqNQ7oR6sCr92JJVB1kJAS+wfUBV+ssOb/npUGxDPioUuEjunaKLnq70xypNk1tNlCccpYtZdTsy0Z7DApRF6fRpopsqTi7WvcAHwdm1cGKf5SEm0tIh4Y5sxzwzV/lB4r+dHn6rkG6vFlreImLnb2647grdf6Waqoyk8lbHf7cSOCkzzh8b63KceAkGfIFWqnjOBby05qrG+hAm7aLS0NpJANFvlUjNQDWaqOx1A73Ml0wGHM/PAdB9UwSIQWBa0kAdtLnF+2s/wGRPPLO8VzBs3gkWcuiZhnqaVq505rwmCPaZANe4EiwL+MAhowt3i6LzcCXa36kILUrXxJljmdmg2BybMgsoZogR3utB/Zzh40+lh1DHV2toSwTbr9yudOTZkjvcC32d46/psdzaTbknZXgaUhYE1NrN8UmAgE9P2QBsY9oJM9bTxYI414AhBrCKQt7sZPiPpF6FfnOc1/O+QQeE2RxruJN9twMtaEFdjYo53JAD2dv7/EGkMFocKx24S5bdCVcg9Yr+3ubPL9YMh2IWOrDVT/LMSe2qDPksUwKiUmiyBN+j9idLcQfGzk11wKNyG4eEVVzureOhmzCHXaxxzNqTqYIlr19/hxOuJw2xj7msWnr8btni/oeAxy5VEPWe1Rjs6IrPb3SKUP6iK/mL3PwJj6i/dCNiQ809TfxOCOR7J8NbzXMGtWQwf0Nk32hrsZeeTlOOO0meaNDVLuawphvkIcZM3aTGa4124WpvtppkM/wPEHobP/d9X4Z1xpbkY0fyJ1mZwheZYON1/AKwaZgOT7LhfAAAAAElFTkSuQmCC"); }
+
+  /* ===== 見た目（2026-12-11 作り直し）=====
+     暗い背景で商品の色を主役にする。上の各規則（M1〜M6・タップ 44px・横スクロール禁止）は
+     そのまま効かせ、ここでは配色・余白・文字組みと、広い画面での2列配置だけを上書きする。 */
+  :root {
+    --bg: #0c0e12; --panel: #161a20; --panel2: #1d222a; --ink: #f1f3f6; --muted: #9ba3ae;
+    --line: #2a303a; --accent: #3cc6d4; --accent-ink: #06272b;
+    --radius: 14px;
+  }
+  body {
+    background:
+      radial-gradient(1200px 600px at 75% -10%, #1b2b33 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, #17202a 0%, transparent 55%),
+      var(--bg);
+    background-attachment: fixed;
+    font-feature-settings: "palt";
+  }
+  .wrap { max-width: 760px; }
+
+  /* タイトル */
+  .site-head { padding: clamp(14px, 4vw, 28px) var(--pad) clamp(10px, 3vw, 18px); }
+  .site-head .kicker {
+    margin: 0 0 4px; font-size: 11px; letter-spacing: .28em; color: var(--accent);
+    font-weight: 700; text-transform: uppercase;
+  }
+  /* サイト名「カラくみ！」を大きく、その上に何のサイトかを小さく添える（2026-12-11 ユーザー指示） */
+  .site-head h1 {
+    font-size: clamp(44px, 13vw, 72px); font-weight: 900; letter-spacing: .01em; line-height: 1.05;
+  }
+  .site-head .logo { display: block; width: min(100%, 460px); height: auto; margin: 0 auto; }
+  .site-head h1 span { display: block; margin-bottom: 6px; font-size: clamp(13px, 3.6vw, 16px);
+                       font-weight: 700; color: var(--muted); letter-spacing: .2em; }
+  .site-head .lead {
+    display: flex; align-items: center; gap: 12px; justify-content: center;
+    margin-top: 10px; font-size: 12px; letter-spacing: .06em;
+  }
+  .site-head .lead::before, .site-head .lead::after { content: ""; flex: 0 1 40px; height: 1px; background: var(--line); }
+
+  /* プレビュー */
+  .preview {
+    background: linear-gradient(180deg, #11151b 0%, #0e1116 100%);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 10px 30px #00000066;
+  }
+  .swFill { border: 0; border-radius: 20px; box-shadow: inset 0 0 0 1px #ffffff14, inset 0 -40px 80px #00000040, 0 18px 40px #00000059; }
+  .swFan { filter: drop-shadow(0 8px 14px rgba(0,0,0,.45)); }
+  .canvasBox { border-color: var(--line); border-radius: 16px; background: #ffffff08; }
+  .selected { margin-top: 10px; font-size: clamp(14px, 3.8vw, 16px); }
+  .selected b { letter-spacing: .02em; }
+  .seg.star, .seg.expand { background: #0c0e12cc; backdrop-filter: blur(6px); border-color: #ffffff24; }
+
+  /* ボタン類 */
+  .seg { border-color: var(--line); background: var(--panel2); color: var(--ink); transition: background .15s, border-color .15s; }
+  .seg:hover { border-color: #3a4250; }
+  .seg[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+  .seg.star[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .tabs { border-bottom-color: var(--line); }
+  .tabs .seg, .tabs .seg:hover { background: transparent; }
+  .tabs .seg[aria-pressed="true"] { background: transparent; color: var(--ink); border-bottom-color: var(--accent); }
+  #viewTabs { justify-content: center; }
+
+  /* 色見本 */
+  .chips { gap: 12px; }
+  .chip { border-color: transparent; }
+  .chip i { inset: 2px; box-shadow: inset 0 0 0 1px #ffffff26, 0 2px 6px #00000066; }
+  .chip[aria-pressed="true"] { border-color: transparent; }
+  .chip[aria-pressed="true"]::after { inset: -4px; border-color: var(--accent); }
+  .fanSample { border-color: var(--line); border-radius: 12px; }
+  .fanChoice[aria-pressed="true"] .fanSample { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .shopStrip button[aria-pressed="true"] { border-color: var(--accent); }
+
+  /* 節はカードにまとめる */
+  section {
+    margin: 12px var(--pad); padding: var(--pad);
+    background: #161a20e6; border: 1px solid var(--line); border-radius: var(--radius);
+  }
+  h2 { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 .5em; font-size: 15px; letter-spacing: .04em; }
+  h2::before { content: ""; width: 4px; height: 1em; align-self: center; border-radius: 2px; background: var(--accent); }
+  h2 small { margin-left: 0; }
+  .cta { background: var(--accent); color: var(--accent-ink); border-radius: 12px; }
+  .cta.sub { color: var(--accent); border-color: var(--accent); }
+  .disclaimer, .privacy { background: var(--panel2); }
+  footer { text-align: center; padding-top: 24px; }
+  /* 既定の青いリンクは暗い背景で読めない。スライダーも差し色に揃える */
+  a { color: var(--accent); text-underline-offset: 3px; }
+  input[type="range"] { accent-color: var(--accent); }
+
+  /* 広い画面: 左に操作、右に大きなプレビュー（参考: 商品を大きく見せて操作は脇に置く構成） */
+  @media (min-width: 960px) {
+    .wrap {
+      max-width: 1440px; display: grid; align-items: start;
+      grid-template-columns: minmax(380px, 480px) minmax(0, 1fr);
+      column-gap: 8px;
+    }
+    .wrap > * { grid-column: 1; }
+    .site-head { text-align: left; padding-left: calc(var(--pad) + 4px); }
+    .site-head .logo { margin: 0; width: min(100%, 420px); }
+    .site-head .lead { justify-content: flex-start; }
+    .site-head .lead::before { display: none; }
+    .preview:not(.expanded) {
+      grid-column: 2; grid-row: 1 / span 20;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+      display: flex; flex-direction: column; justify-content: center;
+      background: transparent; border: 0; box-shadow: none;
+    }
+    .preview:not(.expanded) #shotFrame, .preview:not(.expanded) .stage, .preview:not(.expanded) .swatch,
+    .preview:not(.expanded) .canvasBox, .preview:not(.expanded) .shopStrip { max-width: min(100%, 680px); }
+    /* 縦並びの flex の中で margin:auto を持つ子は中身の幅に縮むので、幅を明示する */
+    .preview:not(.expanded) > #shotFrame, .preview:not(.expanded) > .shopStrip { width: 100%; }
+    .preview:not(.expanded) .swFill { height: min(62vh, 560px); }
+    /* 画像の下の候補・出所・注意書き・タブ・選択中の行が入るよう、画像の枠は画面の高さから残りを引く。
+       中の要素は縮ませない（高さが足りないと候補の列が潰れた） */
+    .preview:not(.expanded) > * { flex-shrink: 0; }
+    .preview:not(.expanded) .canvasBox { max-height: calc(100vh - 330px); }
+    section { margin-left: var(--pad); margin-right: 0; }
+    /* 保存と拡大は右上にまとめる（左上だと操作パネルとの境目に浮いて見える） */
+    footer { text-align: left; }
+    .maker-credit { justify-content: flex-start; }
+  }
+
+  .logo-home { display: block; color: inherit; text-decoration: none; border-radius: 8px; }
+  .logo-home:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  /* 解説ページへのリンク（互換性の箱の下。2026-12-12 ユーザー指示） */
+  .about-link { margin: 4px var(--pad) 0; }
+  .about-link a { display: inline-flex; align-items: center; min-height: var(--tap); font-size: 14px; }
+  /* ===== 入り口（のれん）=====
+     店先ののれんを押して入る。布は SVG で描き、押すと右半分（右の2枚）だけが奥へたわんでめくれる。
+     左の2枚は下がったまま。めくれ切ったら、のれんには寄らずにその場で入り口ごと消えて本体が現れる。
+     （2026-12-12 決定。原案は _work/noren_codex_right/） */
+  html.entry-on body > .wrap { display: none; }
+  /* 入り口は本体の上に重ねる。消えていく間に、下で本体が描かれる */
+  .entry {
+    position: fixed; inset: 0; z-index: 300; overflow-y: auto;
+    display: flex; flex-direction: column; align-items: center;
+    padding: clamp(28px, 6vh, 64px) var(--pad) 20px;
+    background:
+      radial-gradient(700px 420px at 50% 18%, #4a3418 0%, transparent 65%),
+      linear-gradient(180deg, #120e0a 0%, #0c0e12 70%);
+  }
+  .noren {
+    display: block; position: relative; width: min(100%, 680px); margin: auto 0; padding: 0;
+    border: 0; background: none; cursor: pointer; color: inherit; font: inherit;
+  }
+  .noren .rod {
+    position: relative; z-index: 1; display: block; height: 14px; margin: 0 -10px; border-radius: 7px;
+    background: linear-gradient(180deg, #b08a55, #6f5430); box-shadow: 0 4px 6px #0008;
+  }
+  .noren .cloth { position: relative; display: block; height: clamp(380px, 62svh, 560px); }
+  .noren .fabric { display: block; width: 100%; height: 100%; overflow: visible; }
+  /* ロゴと文言は上のつながった部分（切れ目より上）の染め抜き */
+  .noren .dye {
+    position: absolute; inset: 0 0 auto; display: grid; justify-items: center; gap: 12px;
+    padding-top: clamp(28px, 6svh, 80px); transform-origin: 50% 0; pointer-events: none;
+  }
+  .noren .dye svg { display: block; width: min(78%, 400px); height: auto; }
+  .noren .dye span { color: #efe4c9; font-size: clamp(12px, 3.4vw, 16px); letter-spacing: .24em; font-weight: 700; }
+  .noren-hint { margin: 18px 0 0; font-size: 13px; letter-spacing: .1em; color: #c9b896; }
+  .entry-about { display: inline-flex; align-items: center; min-height: var(--tap); margin-top: 4px; color: #e9edf2; font-size: 14px; }
+  .entry-credit { margin-top: 0; padding-top: 16px; }
 </style>
 </head>
 <body>
+<!-- ===== 入り口（2026-12-11）=====
+     素のアドレス（?wear= も # も無い）で来たときだけ出す。共有 URL は今までどおりシミュレーターを直接開く。 -->
+<div class="entry" id="entry" hidden>
+  <button class="noren" type="button" id="entryStart" aria-label="カラくみ！ ウェア × ファン 組み合わせシミュレーターに入る">
+    <span class="rod"></span>
+    <span class="cloth" aria-hidden="true">
+      <svg class="fabric" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="norenIndigo" gradientUnits="userSpaceOnUse" x2="0" y2="1000">
+            <stop stop-color="#21376a"/><stop offset=".8" stop-color="#1a2c57"/><stop offset="1" stop-color="#142347"/>
+          </linearGradient>
+          <pattern id="norenWeave" width="13" height="9" patternUnits="userSpaceOnUse">
+            <path d="M1 0v9 M4 0v9" stroke="#fff" stroke-opacity=".045" stroke-width="2"/>
+            <path d="M0 8h13" stroke="#080e22" stroke-opacity=".08"/>
+          </pattern>
+        </defs>
+        <g id="norenTails"></g>
+        <path fill="url(#norenIndigo)" d="M0 0h1000v521H0z"/>
+        <path fill="url(#norenWeave)" d="M0 0h1000v521H0z"/>
+        <path id="norenTension" fill="#080f28"/>
+      </svg>
+      <span class="dye"><svg xmlns="http://www.w3.org/2000/svg" lang="ja" viewBox="0 0 440 152" aria-hidden="true">
+    <g transform="translate(28 32) scale(1.08) skewX(0)">
+    <path transform="translate(0 0)" d="M6 23 L69 18 L61 60 L55 71 L34 67 L36 58 L45 59 L49 50 L53 32 L6 35 Z M36 8 L49 5 Q42 52 11 73 L4 66 Q30 41 36 8 Z" fill="#efe4c9"/>
+    <path transform="translate(78 0)" d="M14 10 L58 7 L57 19 L13 22 Z M5 29 L66 25 Q61 59 22 75 L16 65 Q41 51 48 38 L5 41 Z" fill="#efe4c9"/>
+    <path transform="translate(150 0)" d="M48 5 L61 13 L27 39 Q47 49 63 65 L51 75 Q32 54 7 45 L9 36 Z" fill="#efe4c9"/>
+    <path transform="translate(216 0)" d="M8 14 L44 9 Q36 38 25 58 C12 79 -4 68 2 52 Q15 23 75 50 L71 62 Q29 38 15 51 Q8 59 12 61 Q17 63 30 23 L9 27 Z M57 26 L70 23 Q66 58 44 75 L35 68 Q55 50 57 26 Z" fill="#efe4c9"/>
+    <path transform="translate(300 0)" d="M9 10 L25 6 L17 46 L7 49 Z M5 59 L19 56 L17 70 L3 73 Z" fill="#efe4c9"/>
+    </g><g transform="translate(396 87) rotate(-6)">
+    <path fill="#cf5940" d="M-19-21l36 1 3 4-1 34-38 2-2-36z"/><path d="M-15-16h29v30h-29z" stroke="#f5e1c6" fill="none" stroke-width="1.4"/><g transform="translate(0 -1)" fill="#f5e1c6">
+    <path transform="rotate(0)" d="M1 -2 Q3 -10 10 -9 Q5 -14 -2 -11 Q-5 -8 -4 -4 Z"/>
+    <path transform="rotate(120)" d="M1 -2 Q3 -10 10 -9 Q5 -14 -2 -11 Q-5 -8 -4 -4 Z"/>
+    <path transform="rotate(240)" d="M1 -2 Q3 -10 10 -9 Q5 -14 -2 -11 Q-5 -8 -4 -4 Z"/>
+    </g><circle cy="-1" r="2" fill="#f5e1c6"/>
+    </g>
+    </svg><span>ウェア × ファン　組み合わせシミュレーター</span></span>
+    </span>
+  </button>
+  <p class="noren-hint">のれんを押して入る</p>
+  <a class="entry-about" href="./about-fanwear/">ファン付きウェアとは？　呼び方と選び方 ›</a>
+  <p class="maker-credit entry-credit"><i aria-hidden="true"></i>Created by DIALOGUE &amp; VOLTS</p>
+</div>
+<script>
+  /* 本体の処理（URL の書き換え）より前に判定する。素のアドレスのときだけ入り口を出す */
+  if (!location.search && !location.hash) {
+    document.documentElement.classList.add("entry-on");
+    document.getElementById("entry").hidden = false;
+  }
+</script>
 <div class="wrap">
+  <header class="site-head">
+    <p class="kicker" aria-hidden="true">Fan Wear × Fan Color</p>
+    <h1><span>組み合わせシミュレーター</span>
+    <!-- ロゴ「鳶の半纏」（2026-12-11 ユーザー選定。原案は Codex の見本 _work/logo_codex/hanten.svg）。
+         文字はパスで描いた絵。読み上げは title の「カラくみ！」 -->
+    <!-- ロゴを押すと入り口（のれん）へ戻る（2026-12-12 ユーザー指示） -->
+    <a class="logo-home" id="logoHome" href="./" title="入り口へ戻る">
+    <svg class="logo" xmlns="http://www.w3.org/2000/svg" lang="ja" viewBox="0 0 440 152" role="img" aria-labelledby="hanten-name hanten-desc">
+      <title id="hanten-name">カラくみ！</title>
+      <desc id="hanten-desc">ガテン系「鳶の半纏」。半纏の背文字を思わせる生成りの太筆に、三枚羽根を染め抜いた朱印を添えました。</desc>
+    <g transform="translate(28 32) scale(1.08) skewX(0)">
+    <path transform="translate(0 0)" d="M6 23 L69 18 L61 60 L55 71 L34 67 L36 58 L45 59 L49 50 L53 32 L6 35 Z M36 8 L49 5 Q42 52 11 73 L4 66 Q30 41 36 8 Z" fill="#efe4c9"/>
+    <path transform="translate(78 0)" d="M14 10 L58 7 L57 19 L13 22 Z M5 29 L66 25 Q61 59 22 75 L16 65 Q41 51 48 38 L5 41 Z" fill="#efe4c9"/>
+    <path transform="translate(150 0)" d="M48 5 L61 13 L27 39 Q47 49 63 65 L51 75 Q32 54 7 45 L9 36 Z" fill="#efe4c9"/>
+    <path transform="translate(216 0)" d="M8 14 L44 9 Q36 38 25 58 C12 79 -4 68 2 52 Q15 23 75 50 L71 62 Q29 38 15 51 Q8 59 12 61 Q17 63 30 23 L9 27 Z M57 26 L70 23 Q66 58 44 75 L35 68 Q55 50 57 26 Z" fill="#efe4c9"/>
+    <path transform="translate(300 0)" d="M9 10 L25 6 L17 46 L7 49 Z M5 59 L19 56 L17 70 L3 73 Z" fill="#efe4c9"/>
+    </g><g transform="translate(396 87) rotate(-6)">
+    <path fill="#cf5940" d="M-19-21l36 1 3 4-1 34-38 2-2-36z"/><path d="M-15-16h29v30h-29z" stroke="#f5e1c6" fill="none" stroke-width="1.4"/><g transform="translate(0 -1)" fill="#f5e1c6">
+    <path transform="rotate(0)" d="M1 -2 Q3 -10 10 -9 Q5 -14 -2 -11 Q-5 -8 -4 -4 Z"/>
+    <path transform="rotate(120)" d="M1 -2 Q3 -10 10 -9 Q5 -14 -2 -11 Q-5 -8 -4 -4 Z"/>
+    <path transform="rotate(240)" d="M1 -2 Q3 -10 10 -9 Q5 -14 -2 -11 Q-5 -8 -4 -4 Z"/>
+    </g><circle cy="-1" r="2" fill="#f5e1c6"/>
+    </g>
+    </svg>
+    </a>
+    </h1>
+  </header>
+
+  <!-- 画像モードでも個別色の柄を参照できるよう、SVG 定義は表示切替の外に置く。 -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- 柄物プレビュー非対応の表示。
+           実物の柄（迷彩の形・色・スケール）を模した図を描くと、偽の HEX を出すのと
+           同じ理由で 2-2 の免責を破る。ここは「柄なので描けない」ことが分かる
+           非表現的なハッチにとどめ、公式画像へ誘導する。 -->
+      <pattern id="pattern-na" width="16" height="16" patternUnits="userSpaceOnUse">
+        <rect width="16" height="16" fill="#d8dbdf"/>
+        <path d="M-4 4 L4 -4 M0 16 L16 0 M12 20 L20 12" stroke="#b9bec6" stroke-width="3"/>
+      </pattern>
+
+      <!-- ファン用の塗り分け迷彩。ウェアと同時に別々の配色を出せるよう定義を分ける
+           （SVG の pattern は1定義=1配色しか持てない）。 -->
+      <pattern id="camo-blob-fan" width="120" height="120" patternUnits="userSpaceOnUse">
+        <rect width="120" height="120"/>
+        <g>
+          <path d="M-12 18 c14 -14 34 -12 44 2 c8 12 4 24 -8 30 c-14 7 -30 2 -38 -10 c-5 -7 -4 -16 2 -22 Z"/>
+          <path d="M74 -10 c16 -4 30 6 32 22 c2 14 -8 26 -22 28 c-16 2 -28 -8 -28 -24 c0 -12 8 -23 18 -26 Z"/>
+          <path d="M40 70 c18 -6 34 4 36 20 c2 14 -10 26 -26 26 c-16 0 -28 -10 -26 -26 c1 -10 7 -17 16 -20 Z"/>
+        </g>
+        <g>
+          <path d="M14 52 c10 -8 22 -4 26 6 c4 10 -2 20 -12 22 c-11 2 -20 -4 -20 -14 c0 -6 2 -11 6 -14 Z"/>
+          <path d="M86 46 c9 -3 17 3 18 12 c1 9 -6 16 -15 16 c-9 0 -15 -6 -14 -15 c1 -7 5 -11 11 -13 Z"/>
+          <path d="M52 -8 c9 -2 16 4 16 12 c0 9 -7 15 -16 14 c-8 -1 -13 -7 -12 -15 c1 -6 5 -10 12 -11 Z"/>
+        </g>
+      </pattern>
+    </defs>
+  </svg>
 
   <!-- ===== プレビュー（上部固定） ===== -->
   <div class="preview">
-    <div class="stage">
-      <!-- 総称シルエット（計画書 2-1）: 型番別作画はしない。ベスト/半袖/長袖の3型のみ。
-           着色はクラスへの CSS 変数注入のみで行い、色追加で SVG を触らない。 -->
-      <svg viewBox="0 0 400 520" role="img" aria-labelledby="svgTitle">
-        <title id="svgTitle">ウェアとファンの組み合わせプレビュー（背面）</title>
-        <defs>
-          <!-- 柄物プレビュー非対応の表示。
-               実物の柄（迷彩の形・色・スケール）を模した図を描くと、偽の HEX を出すのと
-               同じ理由で 2-2 の免責を破る。ここは「柄なので描けない」ことが分かる
-               非表現的なハッチにとどめ、公式画像へ誘導する。 -->
-          <pattern id="pattern-na" width="16" height="16" patternUnits="userSpaceOnUse">
-            <rect width="16" height="16" fill="#d8dbdf"/>
-            <path d="M-4 4 L4 -4 M0 16 L16 0 M12 20 L20 12" stroke="#b9bec6" stroke-width="3"/>
-          </pattern>
+    <!-- 表示中の絵・画像だけを実物画像の配置範囲にする。タブや出所の行は枠の外。 -->
+    <div id="shotFrame">
+      <div class="stage" id="stageWrap">
+        <!-- ウェアの地色の上に、1基目から順にファンを並べる。 -->
+        <div class="swatch">
+          <div class="swFill" id="swWearFill">
+            <svg viewBox="0 0 200 200" class="swFan" id="swFan" aria-hidden="true"></svg>
+          </div>
+          <!-- 🆕 2026-08-13: ここにあった色名・HEX の2行を削除した。下の #selected が
+               同じことを言っており、**同じ画面に色名が2回出ていた**（プレビューの縦を 48%
+               使っている状態で 2行ぶん無駄になる）。#selected は stage の外にあるので
+               商品画像・手持ち画像タブでも残る。**残す方を、消える方に寄せた。** -->
+        </div>
+      </div>
 
-          <!-- 線画迷彩テンプレート（outline-camo）。
-               地色・線色・線の太さは実物から採取した値をデータ側から注入する。
-               輪郭の形だけが近似で、そのことは画面上に明記する（「柄の形はイメージです」）。
-               迷彩は元々ランダム形状なので、形の差はこの寸法では識別されない。 -->
-          <pattern id="camo-outline" width="100" height="100" patternUnits="userSpaceOnUse">
-            <rect id="camoGround" width="100" height="100" fill="#1C2028"/>
-            <g id="camoInk" fill="none" stroke="#F3F4F4" stroke-width="1.6"
-               stroke-linecap="round" stroke-linejoin="round">
-              <path d="M-10 22 c14 -12 30 -7 40 4 c10 10 24 9 33 -2 c8 -9 22 -8 31 2 c6 7 10 8 16 6"/>
-              <path d="M-8 56 c13 10 27 4 38 -4 c12 -9 25 -5 34 5 c9 9 21 8 30 1 c6 -5 12 -5 18 -1"/>
-              <path d="M-10 88 c15 -11 32 -8 44 2 c10 8 22 7 31 -2 c8 -7 20 -7 28 2 c5 5 11 7 17 6"/>
-              <path d="M20 -8 c7 11 4 22 -4 30 c-7 8 -7 18 1 26 c7 8 6 18 -3 25"/>
-              <path d="M68 -6 c8 10 7 21 -1 29 c-8 8 -8 19 0 27 c7 8 7 18 -2 26"/>
-              </g>
-          </pattern>
+      <!-- 手持ち画像はプレビューと**同じ枠を取り合う**。縦に並べると、どちらを見るときも
+           もう片方が画面を食う（M2: 固定プレビューで 38svh を使い切っている）。切り替え式にする。 -->
+      <div class="canvasBox" id="canvasBox" hidden>
+        <img id="photoImg" alt="読み込んだウェアの画像" draggable="false">
+        <div class="fanOverlay" id="fanOv0"></div>
+        <div class="fanOverlay" id="fanOv1"></div>
+        <div class="fanOverlay" id="fanOv2"></div>
+        <div class="fanOverlay" id="fanOv3"></div>
+      </div>
+      <!-- お気に入り（☆）と拡大は、画像の右横に縦に並べる（画像に重ねない。2026-12-12 ユーザー指示）。
+           ⚠️ タブの列（#viewTabs）には入れない（setView が中の子の aria-pressed を書き換える） -->
+      <div class="side-tools">
+        <button class="seg star" type="button" id="saveCombo" aria-pressed="false" aria-label="お気に入り"
+                title="いまの表示をそのままお気に入りに残す（この端末にだけ残ります）">☆</button>
+        <button class="seg expand" type="button" id="expandPreview" aria-pressed="false">拡大</button>
+        <!-- 各箱まで移る（2026-12-12 ユーザー指示）。並びはページの上からの箱の順 -->
+        <button class="seg jump" type="button" data-jump="wearSec" title="ウェアの箱へ移動">ウェア</button>
+        <button class="seg jump" type="button" data-jump="fanSec" title="ファンの箱へ移動">ファン</button>
+        <button class="seg jump" type="button" id="toAdjust" data-jump="adjustSec" title="画像の上のファンを調整する箱へ移動">調整</button>
+      </div>
+    </div>
+    <p class="src" id="photoEmpty" hidden>下の「ウェアの画像を選ぶ」から画像を読み込んでください</p>
+    <!-- 実物の商品画像。**画像は改変しない。**配信されたものをそのまま表示し、
+         ファンは別要素として上に描く（画素を運ばないので「加工」に当たらない）。
+         切り取りは禁止・サイズ変更は可（2-4-2 ⑥）。出所は必ず添える。 -->
+    <div class="shopStrip" id="shopImgs" hidden></div>
+    <p class="src" id="shopCredit" hidden></p>
+    <!-- 候補は商品名から色を推定して集めているので、全色を並べた画像やセット品の画像が混ざる（2026-12-12 文言はユーザー決定） -->
+    <p class="src" id="shopNote" hidden>※画像に他の色のウェアが写っている場合があります。</p>
 
-          <!-- 塗り分け迷彩テンプレート（blob-camo）。
-               地色と2色の斑を実測の面積比から流し込む。線画迷彩と違い面で塗るため、
-               斑の形の違いが線画より目立つ。形は近似であることを画面に明記する。 -->
-          <pattern id="camo-blob" width="120" height="120" patternUnits="userSpaceOnUse">
-            <rect id="blobGround" width="120" height="120" fill="#49423D"/>
-            <g id="blobMid" fill="#797163">
-              <path d="M-12 18 c14 -14 34 -12 44 2 c8 12 4 24 -8 30 c-14 7 -30 2 -38 -10 c-5 -7 -4 -16 2 -22 Z"/>
-              <path d="M74 -10 c16 -4 30 6 32 22 c2 14 -8 26 -22 28 c-16 2 -28 -8 -28 -24 c0 -12 8 -23 18 -26 Z"/>
-              <path d="M40 70 c18 -6 34 4 36 20 c2 14 -10 26 -26 26 c-16 0 -28 -10 -26 -26 c1 -10 7 -17 16 -20 Z"/>
-            </g>
-            <g id="blobLight" fill="#D9CEBA">
-              <path d="M14 52 c10 -8 22 -4 26 6 c4 10 -2 20 -12 22 c-11 2 -20 -4 -20 -14 c0 -6 2 -11 6 -14 Z"/>
-              <path d="M86 46 c9 -3 17 3 18 12 c1 9 -6 16 -15 16 c-9 0 -15 -6 -14 -15 c1 -7 5 -11 11 -13 Z"/>
-              <path d="M52 -8 c9 -2 16 4 16 12 c0 9 -7 15 -16 14 c-8 -1 -13 -7 -12 -15 c1 -6 5 -10 12 -11 Z"/>
-            </g>
-          </pattern>
-
-          <!-- ファン用の塗り分け迷彩。ウェアと同時に別々の配色を出せるよう定義を分ける
-               （SVG の pattern は1定義=1配色しか持てない）。 -->
-          <pattern id="camo-blob-fan" width="120" height="120" patternUnits="userSpaceOnUse">
-            <rect id="fanBlobGround" width="120" height="120" fill="#49423D"/>
-            <g id="fanBlobMid" fill="#797163">
-              <path d="M-12 18 c14 -14 34 -12 44 2 c8 12 4 24 -8 30 c-14 7 -30 2 -38 -10 c-5 -7 -4 -16 2 -22 Z"/>
-              <path d="M74 -10 c16 -4 30 6 32 22 c2 14 -8 26 -22 28 c-16 2 -28 -8 -28 -24 c0 -12 8 -23 18 -26 Z"/>
-              <path d="M40 70 c18 -6 34 4 36 20 c2 14 -10 26 -26 26 c-16 0 -28 -10 -26 -26 c1 -10 7 -17 16 -20 Z"/>
-            </g>
-            <g id="fanBlobLight" fill="#D9CEBA">
-              <path d="M14 52 c10 -8 22 -4 26 6 c4 10 -2 20 -12 22 c-11 2 -20 -4 -20 -14 c0 -6 2 -11 6 -14 Z"/>
-              <path d="M86 46 c9 -3 17 3 18 12 c1 9 -6 16 -15 16 c-9 0 -15 -6 -14 -15 c1 -7 5 -11 11 -13 Z"/>
-              <path d="M52 -8 c9 -2 16 4 16 12 c0 9 -7 15 -16 14 c-8 -1 -13 -7 -12 -15 c1 -6 5 -10 12 -11 Z"/>
-            </g>
-          </pattern>
-        </defs>
-
-        <!-- 袖。3型（ベスト/半袖/長袖）の差は袖だけ。身頃・フード・ファンは共通。
-             左袖のみ描き、右袖は x=200 で鏡像にする（作画を2倍にしない）。 -->
-        <g id="sleeveShort" class="sleeves">
-          <path class="wear-body" d="M104 127 C82 133 68 152 64 176 L72 240
-                                     C74 252 86 258 99 254 L107 250
-                                     C98 214 98 168 108 130 Z"/>
-          <path class="wear-body" transform="translate(400,0) scale(-1,1)"
-                d="M104 127 C82 133 68 152 64 176 L72 240
-                   C74 252 86 258 99 254 L107 250
-                   C98 214 98 168 108 130 Z"/>
-        </g>
-        <g id="sleeveLong" class="sleeves">
-          <path class="wear-body" d="M104 127 C82 133 68 152 64 176 L50 372
-                                     C48 388 58 400 74 400 L94 400
-                                     C105 400 112 392 111 382 L107 250
-                                     C98 214 98 168 108 130 Z"/>
-          <path class="wear-body" transform="translate(400,0) scale(-1,1)"
-                d="M104 127 C82 133 68 152 64 176 L50 372
-                   C48 388 58 400 74 400 L94 400
-                   C105 400 112 392 111 382 L107 250
-                   C98 214 98 168 108 130 Z"/>
-        </g>
-
-        <!-- フード（body 色） -->
-        <path class="wear-body" d="M156 106 C158 66 174 42 200 42 C226 42 242 66 244 106
-                                   C230 96 216 92 200 92 C184 92 170 96 156 106 Z"/>
-        <!-- 身頃（armhole は evenodd で抜く） -->
-        <path class="wear-body" fill-rule="evenodd"
-              d="M200 96 C176 96 156 100 140 108 L104 126 C92 132 86 144 88 158
-                 L100 236 C102 250 92 262 86 274 C80 288 78 302 79 318
-                 L86 452 C87 466 97 476 111 476 L289 476 C303 476 313 466 314 452
-                 L321 318 C322 302 320 288 314 274 C308 262 298 250 300 236
-                 L312 158 C314 144 308 132 296 126 L260 108 C244 100 224 96 200 96 Z
-                 M106 152 c-13 33 -11 72 4 104 c15 -33 13 -72 -4 -104 Z
-                 M294 152 c13 33 11 72 -4 104 c-15 -33 -13 -72 4 -104 Z"/>
-        <!-- 背ヨーク（配色切替パーツ） -->
-        <path class="wear-accent"
-              d="M200 96 C176 96 156 100 140 108 L104 126 C92 132 86 144 88 158
-                 L93 196 L307 196 L312 158 C314 144 308 132 296 126 L260 108
-                 C244 100 224 96 200 96 Z"/>
-        <!-- 中心の縫い目 -->
-        <path d="M200 200 L200 470" stroke="rgba(0,0,0,.18)" stroke-width="2" fill="none"/>
-
-        <!-- ファン2基（背面下部） -->
-        <g class="fan" transform="translate(139,392)">
-          <circle class="fan-housing" r="42"/>
-          <circle class="fan-guard" r="33"/>
-          <g class="fan-blade">
-            <path d="M0 -26 A26 26 0 0 1 22 13 L0 0 Z"/>
-            <path d="M22 13 A26 26 0 0 1 -22 13 L0 0 Z"/>
-            <path d="M-22 13 A26 26 0 0 1 0 -26 L0 0 Z"/>
-          </g>
-          <circle class="fan-housing" r="8"/>
-        </g>
-        <g class="fan" transform="translate(261,392)">
-          <circle class="fan-housing" r="42"/>
-          <circle class="fan-guard" r="33"/>
-          <g class="fan-blade">
-            <path d="M0 -26 A26 26 0 0 1 22 13 L0 0 Z"/>
-            <path d="M22 13 A26 26 0 0 1 -22 13 L0 0 Z"/>
-            <path d="M-22 13 A26 26 0 0 1 0 -26 L0 0 Z"/>
-          </g>
-          <circle class="fan-housing" r="8"/>
-        </g>
-      </svg>
+    <div class="segs" id="viewTabs" role="group" aria-label="表示の切り替え" style="margin-top:8px">
+      <button class="seg" type="button" data-view="svg" aria-pressed="true">簡易プレビュー</button>
+      <button class="seg" type="button" data-view="shop" aria-pressed="false">商品画像</button>
+      <button class="seg" type="button" data-view="photo" aria-pressed="false">手持ち画像</button>
     </div>
 
     <!-- 2-0 の 2-2 への波及: 色名はチップ内に詰めず、この1行に出す -->
     <div class="selected" id="selected"></div>
+    <p class="pattern-note" id="favStatus" role="status"></p>
+    <aside class="expandSide" id="expandSide" aria-label="大きさの調整">
+    </aside>
+    <p class="pattern-note" id="wearColorNote" hidden>このウェアはメーカーが色名を公表していないため、公式の色記号で表示しています。</p>
+    <div class="segs compareBar" id="compareBar" role="group" aria-label="比較する案" hidden>
+      <button class="seg" type="button" id="showSaved">お気に入り</button>
+      <button class="seg" type="button" id="showTrial">いまの組み合わせ</button>
+      <button class="seg" type="button" id="endCompare">閉じて編集</button>
+    </div>
     <p class="pattern-note" id="patternNote" hidden></p>
   </div>
 
   <!-- ===== 操作系 ===== -->
-  <section>
+
+  <!-- 保存した組み合わせ。**核は組み合わせを楽しむこと**（2026-08-13 ユーザー判断）なので、
+       気に入った組を手元に貯めて往復できるようにする。プレビューの直下に置くのは、
+       戻る先としてすぐ届く必要があるため。
+       ⚠️ 保存先は localStorage。**端末から出ない**（手持ち画像と同じ扱い）。 -->
+  <section id="bookmarks" hidden>
+    <h2>お気に入りの組み合わせ <small>押したときの表示がそのまま、この端末にだけ残ります</small></h2>
+    <div class="chips" id="comboChips" role="group" aria-label="お気に入りの組み合わせ"></div>
+    <p class="src">色の丸を押すと、その組み合わせに戻せます。「確認する」を押すと、いまの組み合わせと切り替えて見比べられます。</p>
+  </section>
+
+  <section id="wearSec">
     <h2>ウェア</h2>
+    <div class="segs tabs" id="wearMakers" role="group" aria-label="ウェアのメーカー"></div>
     <div class="segs" id="wearModels" role="group" aria-label="ウェアの型番"></div>
     <div class="chips" id="wearChips" role="group" aria-label="ウェアの色" style="margin-top:10px"></div>
+    <p class="src saleLegend"><span class="saleMark" aria-hidden="true"></span> 販売終了</p>
     <p class="src" id="wearName"></p>
   </section>
 
-  <section>
+  <section id="fanSec">
     <h2>ファン</h2>
+    <div class="segs tabs" id="fanMakers" role="group" aria-label="ファンのブランド"></div>
     <div class="segs" id="fanModels" role="group" aria-label="ファンの型番"></div>
-    <div class="chips" id="fanChips" role="group" aria-label="ファンの色" style="margin-top:10px"></div>
+    <div class="fanChoices" id="fanChips" role="group" aria-label="ファンの色"></div>
+    <p class="src saleLegend"><span class="saleMark" aria-hidden="true"></span> 販売終了</p>
+    <div id="shotHome">
+      <figure class="fanShot" id="fanShot" hidden>
+        <!-- 掴んで動かすたびに商品ページへ飛ばないよう、リンクは出所側に置く。 -->
+        <div class="shotImg"><img id="fanShotImg" alt="" loading="lazy" draggable="false"></div>
+        <figcaption id="fanShotCap"></figcaption>
+      </figure>
+    </div>
+    <div class="shotCtl" id="shotCtl" hidden>
+      <label for="shotSize">実物画像の大きさ</label>
+      <input type="range" id="shotSize" min="12" max="70" step="1" value="24"
+             aria-label="実物画像の大きさ">
+      <button class="seg" type="button" id="shotReset" aria-controls="fanShot">プレビューに置く</button>
+    </div>
+    <a class="fanListLink" id="fanListLink" href="./fan-colors/#year">ファンの色一覧で年式による違いを見る</a>
+  </section>
+
+  <!-- 手持ちのウェア画像に、選んでいるファンを置いてみる（計画書 2-1-3 ソース3）。
+       ここで置くファンは自作の絵。商品画像の切り取りは楽天の規約で禁止（2-4-2 ⑥）で、
+       だからこそ 2-1-4 で「描く」に着地している。画像はユーザーの持ち物なので権利の重心が軽い。 -->
+  <section>
+    <h2>手持ちの画像を使う <small>外部へのデータ送信はありません</small></h2>
+    <p class="privacy">
+      <b>商品画像</b>では、画像がある色は楽天市場の出品画像をそのまま表示し、画像がない色は色見本で表示します。<br>
+      <b>手持ち画像</b>で選んだ画像は<b>この端末の中だけ</b>で表示します。外部へのデータ送信はありません
+      （お気に入りに入れなければ、ページを閉じると消えます）。
+      <br>「☆ お気に入り」を押したときだけ、そのときの画像・配置・色が<b>この端末（ブラウザ）</b>に残ります。外部へは送信しません。
+    </p>
+    <div class="filerow">
+      <label class="seg photoPicker">ウェアの画像を選ぶ<input id="photoInput" type="file" accept="image/*"></label>
+      <button class="seg" id="photoClear" type="button" hidden>画像を消す</button>
+    </div>
+  </section>
+
+  <!-- 画像の上のファンの調整（2026-12-12 ユーザー指示で「手持ちの画像を使う」から分けた）。
+       商品画像でも手持ち画像でも使う。箱は常に出しておき（表示の切り替えで場所が変わらないように）、
+       簡易プレビューのときは中を薄くして押せなくする（2026-12-12 ユーザー決定 A）。
+       置き場所は、部品がもともとあった「手持ちの画像を使う」の箱のすぐ後ろ（同日ユーザー指示） -->
+  <section id="adjustSec">
+    <h2>画像の上のファンを調整</h2>
+    <div class="composer off" id="composer" inert>
+      <p class="src adjust-off" id="adjustOff">商品画像か手持ち画像に切り替えると使えます。</p>
+      <!-- 必要な数は撮り方と機種で変わる。サイドファンのウェアを横から撮れば1個、
+           背中に4基付く機種なら4個。**2個固定だと画像に合わせられない。** -->
+      <div class="ctl"><span>ファンの数</span><div class="segs" id="fanCount" role="group" aria-label="ファンの数"></div></div>
+      <label class="ctl"><span>ファンの大きさ</span><input type="range" id="fanSize" min="6" max="45" step="1" value="16"></label>
+      <label class="ctl"><span>画像の大きさ</span><input type="range" id="photoZoom" min="100" max="300" step="5" value="100"></label>
+      <!-- 基本は上で選んだ色を全部に流す。1基だけ変えたいときのために個別指定を置く。 -->
+      <div class="ctl"><span>個別の色</span><div class="segs" id="fanPick" role="group" aria-label="色を変えるファン"></div></div>
+      <div class="segs" id="fanColorRow" role="group" aria-label="そのファンの色"></div>
+      <p class="src">
+        ファンをドラッグして位置を合わせてください。画像は背景をドラッグで動かせます。
+        ファンの色は「ファン」の欄で選んでいるものが反映されます（「個別の色」で1基ずつ変えられます）。
+      </p>
+    </div>
   </section>
 
   <section>
@@ -326,21 +883,38 @@
   </section>
 
   <section>
-    <h2>この組み合わせ</h2>
+    <h2>バッテリーとファンの互換性</h2>
     <div class="verdict">
       <div class="mark" id="verdictMark">🟡</div>
       <div class="body">
         <div class="head" id="verdictHead"></div>
         <div class="detail" id="verdictDetail"></div>
         <div class="src" id="verdictSrc"></div>
+        <p class="src" id="compatDisclaimer">この判定は参考情報です。メーカーの公式仕様を確認し、実際の使用は自己責任でご判断ください。</p>
       </div>
     </div>
     <div class="warn" id="mixWarn" hidden>
-      他社製のファン・バッテリーの組み合わせはメーカーが使用を認めていません。ウェアとの組み合わせは可能な場合がありますが、専用設計ではないため落下等の事故に注意してください。
+      <span id="mixWarnPower">他社製のファン・バッテリーの組み合わせはメーカーが使用を認めていません。</span>
+      <span id="mixWarnWear">ウェアとファンのメーカーが異なります。ウェアにファンを装着できるかは、この互換表の対象外です。ウェアとファンそれぞれの公式仕様をご確認ください。</span>
     </div>
 
-    <a class="cta" id="searchLink" href="#" target="_blank" rel="noopener">この組み合わせを検索する</a>
-    <p class="altpath" id="altPath" hidden></p>
+    <!-- 購入導線は3段フォールバック（計画書 2-4-2 ④）。
+         楽天のカートは店ごとで、ウェアとファンは別注文になる（2-4-2 ⑤）ので、
+         「そのまま注文」ではなく**単品リンクを並べる**形が現実解。 -->
+    <div id="purchase">
+      <p class="warn" id="buyUnchecked">バッテリー未選択のため、ファンとの互換性は未確認です。</p>
+      <button class="seg" id="copyMemo" type="button">型番と色をコピー</button>
+      <span class="src" id="memoStatus" role="status"></span>
+      <textarea id="buyMemo" aria-label="型番と色のメモ" rows="3" readonly hidden></textarea>
+      <!-- 広告であることの表示（景品表示法のステマ規制。2026-12-12 文言はユーザー決定）。
+           購入ボタンのすぐ上に、周りの文字と同じ大きさ・濃さで出す（小さく薄い表示は認められない） -->
+      <p class="pr-note"><b>PR</b>購入リンクには楽天アフィリエイト広告を含みます。</p>
+      <div id="buyLinks"></div>
+    </div>
+    <div class="altpath" id="altPath" hidden>
+      <p id="altNote"></p>
+      <div class="segs" id="altFans"></div>
+    </div>
 
     <div class="share">
       <button class="seg" id="copyLink" type="button">このページのURLをコピー</button>
@@ -349,23 +923,37 @@
 
     <div class="disclaimer">
       <b>色について</b>：本サイトの色は<b>商品画像をもとにしたシミュレーション</b>です。実際の色合いとは微妙に異なる場合があります。
-      モニタや照明でも見え方が変わるため、最終判断は公式サイト・店頭でご確認ください。表示は公式カラー名の参考であり、実物の生地色を保証するものではありません。
-      <br><b>形について</b>：イラストは<b>ベスト / 半袖 / 長袖の型が分かる程度の総称シルエット</b>で、商品ごとの実シルエットではありません。
-      袖山の作り・着丈の比率・ファンの位置は実物と一致しません。<b>色と同じく形も参考表示</b>です。
-      <br><b>互換性について</b>：本サイトの互換情報は参考です。実使用の可否はメーカー公式仕様の確認と自己責任によります。
+      モニタや照明でも見え方が変わるため、最終判断は公式サイト・店頭でご確認ください。画面の色は参考表示であり、実物の生地色を保証するものではありません。
+      <br><b>柄について</b>：柄物は<b>ベースカラーのみ</b>を表示しています。柄そのものは再現していません。実際の柄は「商品画像」タブか、公式・販売店の商品画像でご確認ください。
+      <br><b>形について</b>：ウェアの形は描いていません。商品画像がある色では<b>販売店の商品画像をそのまま</b>表示します。
+      その上に置いているファンの絵は<b>当サイトが描いたもの</b>で、商品には含まれません。位置と大きさはご自身で合わせた見え方であり、実際の取り付け位置とは一致しません。
     </div>
   </section>
+  <p class="about-link"><a href="./about-fanwear/">ファン付きウェアとは？　呼び方と選び方 ›</a></p>
 
   <footer>
     データ更新: <span id="updatedAt"></span><br>
     色は商品画像から採取した参考値です。実物の生地色・成型色とは異なります。<br>
     <!-- 5-0-2: 本文での指示的言及＋権利表記。上位カテゴリ名として「空調服など○○」の形では使わない。 -->
-    いわゆる「空調服」（株式会社セフト研究所・株式会社空調服の登録商標）と呼ばれる、ファン付きウェアを対象にしています。<br>
-    本サイトは個人が運営しており、ウェア・デバイスの各メーカーとは関係がありません。
+    本サイトは、ファンで服の中に風を通す「ファン付きウェア」を扱います。「空調服®」は株式会社セフト研究所・株式会社空調服の登録商標です。<br>
+    本サイトは個人が運営しており、ウェア・デバイスの各メーカーとは関係がありません。<br>
+    <!-- 楽天ウェブサービスのクレジット表示（計画書 2-4-2 ⑥ / 必須）。
+         色データは楽天API 経由で取得した商品画像から採取しているため、API を叩くのが
+         ビルド時だけでも表示義務は生じる。画像形式（S/L）は追加リクエストになり
+         2-0 M5（現場の電波で軽く保つ）と衝突するのでテキスト形式を採る。
+         ⚠️ **規定のソースをそのまま置くこと。**改変は規約違反。文言・リンク先を触らない。
+         なお価格・在庫は表示しない方針（→ data/products.js 冒頭）。表示しない限り
+         「1週間に1回の刷新」「更新時刻の隣接表示」の義務は発生しない。 -->
+    <!-- Rakuten Web Services Attribution Snippet FROM HERE -->
+    <a href="https://developers.rakuten.com/" target="_blank">Supported by Rakuten Developers</a>
+    <!-- Rakuten Web Services Attribution Snippet TO HERE -->
+    <p class="maker-credit"><i aria-hidden="true"></i>Created by DIALOGUE &amp; VOLTS</p>
   </footer>
 </div>
 
 <script src="./data/products.js"></script>
+<!-- 購入導線（生成物）。無くても動く＝ローカルで開いたときに導線が消えない（→ buyRow） -->
+<script src="./data/links.js"></script>
 <script>
 (function () {
   "use strict";
@@ -381,26 +969,461 @@
   /* 色はシリーズ単位で共通なので colorsRef 経由で引く（型番ごとに重複定義しない） */
   function colorsOf(w) { return w.colors || P.colorways[w.colorsRef] || []; }
 
+  function isDiscontinued(product, color) {
+    return product.discontinued === true || !!color && color.discontinued === true;
+  }
+  function saleSuffix(product, color) {
+    return isDiscontinued(product, color) ? "（販売終了）" : "";
+  }
+
+  function makerById(id) {
+    for (var i = 0; i < P.makers.length; i++) if (P.makers[i].id === id) return P.makers[i];
+    return null;
+  }
+  /* ---- メーカー／ブランドのタブ（ウェアとファンで共用） ----
+     ⚠️ **タブは `makers` ではなく、その一覧が実際に持っているものから作る。**
+     `makers` には空調服(R)（デバイスのブランド・6-2 ⑧）が居るがウェアを1型番も持たない。
+     逆にファンの一覧にはコーコスと自重堂が居ない（デバイス型番が未取得）。
+     どちらも「メーカーの一覧」からは正しいタブが作れない。 */
+  function makersOf(list) {
+    var seen = {}, out = [];
+    list.forEach(function (it) {
+      if (seen[it.maker]) return;
+      seen[it.maker] = 1;
+      out.push(makerById(it.maker) || { id: it.maker, name: it.maker || "" });
+    });
+    return out;
+  }
+  function ofMaker(list, id) {
+    return list.filter(function (it) { return it.maker === id; });
+  }
+  /* **1社しか無いときはタブごと出さない。**選択肢が1つのタブは操作できるふりをして
+     M3 のタップ領域と縦幅を食うだけ。バッテリー（バートルのみ）が今この状態。 */
+  function renderMakerTabs(el, list, current, onPick) {
+    var ms = makersOf(list);
+    el.hidden = ms.length < 2;
+    if (el.hidden) { el.textContent = ""; return; }
+    renderSegs(el, ms, current, function (m) { return m.name; }, onPick);
+  }
+
+  function pickWear(id) {
+    state.wearId = id;
+    var cs = colorsOf(wearById(id));
+    /* 同じ色番が別型番にも存在するなら維持する（色を選び直させない）。
+       ⚠️ **色番が一致しても同じ色とは限らない。**サンエスは色番がメーカー共通で
+       `3 ネイビー` が複数の系統に出るが、系統ごとに生地が違う（6-2 ⑧）。
+       ここで維持しているのは「選び直させない」ための操作の連続性であって、
+       同じ生地色だと主張しているわけではない。表示は選んだ型番の色データで塗る。 */
+    if (!cs.some(function (c) { return c.id === state.wearColor; })) state.wearColor = cs[0].id;
+    sync();
+  }
+
+  function pickFan(id) {
+    if (state.fanId !== id) comp.fans.forEach(function (f) { f.colorId = null; });
+    state.fanId = id;
+    /* ⚠️ **色は引き継がない。**機種を変えると色番の体系ごと変わる（AC10-2 の `"64"` と
+       FA25112 の `"K90"`）。ウェア側のように「同じ色番があれば維持」を書くと、
+       たまたま一致した番号で別の色に化ける。合成側で機種変更のたびに共通色へ戻すのと同じ理由。 */
+    state.fanColor = fanById(id).colors[0].id;
+    sync();
+  }
+
+  /* ボタンに出すブランド名。**そのメーカーの中でブランドが割れているときだけ出す。**
+     自重堂は Z-DRAGON / Jawin / JICHODO の3つに割れるので型番だけでは区別できない。
+     バートル（AIRCRAFT）・コーコス（VOLTCOOL）・サンエス（空調風神服）は1社1つなので、
+     タブのメーカー名と同じことを全ボタンに書くことになり、文字が伸びるだけになる。
+     ⚠️ ブランドは色の単位でもある（同じ「ネービー」が Z-DRAGON と Jawin で別の HEX・6-2 ⑦）。
+     色チップの真上に出しておく意味はそこにある。 */
+  function brandLabel(list, it) {
+    var brands = {}, n = 0;
+    ofMaker(list, it.maker).forEach(function (x) {
+      if (x.brand && !brands[x.brand]) { brands[x.brand] = 1; n++; }
+    });
+    return (n > 1 && it.brand) ? it.brand + " " + it.displayName : it.displayName;
+  }
+
+  /* ---- 保存した組み合わせ（2026-08-13）----------------------------------
+     **核は組み合わせを楽しむこと**なので、気に入った組を手元に貯めて往復できるようにする。
+
+     ⚠️ **`localStorage` のみ。端末から出ない。**送信経路をコードに持たないのは手持ち画像
+     （2-1-3 ソース3）と同じ扱い。共有は M6 の URL で足りる。
+     ⚠️ **データが変わると保存が指す先が消えることがある**（型番の入れ替え・色の削除）。
+     読み込み時に実在するものだけ残す。**無い物を「あるふり」で復元しない**（6-5）。 */
+  var BM_KEY = "kuchofuku.combos.v1";
+  var BM_MAX = 24;
+  var bookmarks = [];
+  var compared = null, showingSaved = false;
+
+  function findById(list, id) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;      /* ⚠️ wearById / fanById は先頭に落とすので、検査にはこちらを使う */
+  }
+  /* 旧形式は画像合成の初期配置（左右2基、ともに共通色）で開く。 */
+  function slotColors(c) { return c.fans || [c.fc, c.fc]; }
+  function validSlots(ids, fan) {
+    return Array.isArray(ids) && ids.length >= 1 && ids.length <= COMP_MAX &&
+      ids.every(function (id) { return !!findById(fan.colors, id); });
+  }
+  function restoreSlots(ids, shared) {
+    comp.count = ids.length;
+    comp.sel = -1;
+    comp.fans.forEach(function (f, i) {
+      f.colorId = ids[i] && ids[i] !== shared ? ids[i] : null;
+    });
+  }
+  /* 全基を個別指定したとき、未使用の共通色が違っても同じ配色として扱う。 */
+  function comboKey(c) { return [c.w, c.wc, c.f, c.b, slotColors(c).join(",")].join("|"); }
+  function currentCombo() {
+    return { w: state.wearId, wc: state.wearColor, f: state.fanId,
+             fc: state.fanColor, b: state.batteryId,
+             fans: comp.fans.slice(0, comp.count).map(function (f) { return f.colorId || state.fanColor; }) };
+  }
+  /* 2026-12-11: お気に入りは**押したときの状態をそのまま**残す（ユーザー指示）。
+     色に加えて、表示の種類・何枚目の画像か・ファンの位置と大きさ・画像の拡大と位置・
+     実物画像の配置を snap に持つ。手持ち画像も残す（画像は別キーに縮小して置く）。 */
+  var PHOTO_KEY = "kuchofuku.photo.";
+  /* お気に入りを呼び出した直後の1回だけ、画像が替わっても位置を中央に戻さない（記録した位置を保つ） */
+  var keepPanOnce = false;
+  var currentPhotoId = null;     /* 表示中の手持ち画像が、どのお気に入りの画像か（新しく選んだ画像は null） */
+  function currentSnap() {
+    return {
+      view: viewMode, shopPick: shopPick, shotIdx: shotIdx,
+      comp: { zoom: comp.zoom, px: comp.px, py: comp.py, size: comp.size,
+              pos: comp.fans.slice(0, comp.count).map(function (f) { return [f.x, f.y]; }) },
+      shot: { placed: shot.placed, x: shot.x, y: shot.y, w: shot.w }
+    };
+  }
+  function currentState() {
+    var c = currentCombo();
+    c.snap = currentSnap();
+    if (viewMode === "photo" && userPhoto) c.snap.photo = currentPhotoId || "new";
+    return c;
+  }
+  /* 状態まで含めた同一判定。★の点灯に使う。 */
+  function stateKey(c) { return comboKey(c) + "|" + JSON.stringify(c.snap || null); }
+  /* 保存が今のデータで成立するか。片方でも欠けたらその1件を捨てる。 */
+  function comboParts(c) {
+    var wear = findById(P.wears, c.w);
+    var fan = findById(P.fans, c.f);
+    if (!wear || !fan) return null;
+    var wc = findById(colorsOf(wear), c.wc);
+    var fc = findById(fan.colors, c.fc);
+    if (!wc || !fc || (c.fans !== undefined && !validSlots(c.fans, fan))) return null;
+    return { wear: wear, wc: wc, fan: fan,
+      colors: slotColors(c).map(function (id) { return findById(fan.colors, id); }) };
+  }
+  function loadBookmarks() {
+    var raw = [];
+    try { raw = JSON.parse(localStorage.getItem(BM_KEY) || "[]"); } catch (e) { raw = []; }
+    if (!Array.isArray(raw)) raw = [];
+    return raw.filter(function (c) { return c && comboParts(c); });
+  }
+  function saveBookmarks() {
+    try { localStorage.setItem(BM_KEY, JSON.stringify(bookmarks)); } catch (e) { /* 容量超過等は無視 */ }
+  }
+  /* 柄の地色は実測した配色の主色、または資料の ground から取る。 */
+  function baseColor(c) {
+    if (!c.pattern) return c.hex;
+    var colors = c.pattern.colors || [];
+    return (colors[0] && colors[0].hex) || c.pattern.ground || null;
+  }
+  function renderBookmarks() {
+    var el = $("comboChips"), keep = el.scrollLeft;
+    el.textContent = "";
+    $("bookmarks").hidden = bookmarks.length === 0;
+    var curKey = stateKey(currentState());
+    bookmarks.forEach(function (c, index) {
+      var p = comboParts(c);
+      if (!p) return;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip combo";
+      b.setAttribute("aria-pressed", String(stateKey(c) === curKey));
+      var colors = p.colors;
+      var bat = findById(P.batteries, c.b);
+      var label = modelNumber(p.wear) + " " + p.wc.name + " ／ " + modelNumber(p.fan) + " " +
+        colors.map(function (color) { return color.name; }).join("・") + " ／ " + (bat ? bat.displayName : "バッテリー未選択");
+      b.setAttribute("aria-label", label + "を呼び出す");
+      b.title = b.getAttribute("aria-label");
+      var i = document.createElement("i");
+      var wh = baseColor(p.wc);
+      if (wh) i.style.setProperty("--c", wh);
+      else b.setAttribute("data-pattern", "unknown");   /* 地色も取れていない柄 */
+      var em = document.createElement("em");
+      if (colors.length === 1) em.style.setProperty("--f", baseColor(colors[0]) || "#bbb");
+      else em.style.background = "linear-gradient(to right, " + colors.map(function (color, i) {
+        return (baseColor(color) || "#bbb") + " " + i / colors.length * 100 + "% " + (i + 1) / colors.length * 100 + "%";
+      }).join(",") + ")";
+      b.appendChild(i); b.appendChild(em);
+      b.addEventListener("click", function () {
+        if (compared) { compareWith(c); return; }
+        applyBookmark(c);
+        sync();
+        if (c.snap) setView(viewMode);
+        el.children[index].querySelector(".combo").focus({ preventScroll: true });
+      });
+      var item = document.createElement("div");
+      item.className = "savedItem";
+      var thumb = document.createElement("div");
+      thumb.className = "favThumb";
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "favDel"; del.textContent = "×";
+      del.setAttribute("aria-label", label + "をお気に入りから削除");
+      del.title = "お気に入りから削除";
+      del.onclick = function () {
+        dropPhoto(c);
+        var at = bookmarks.indexOf(c);
+        if (at >= 0) bookmarks.splice(at, 1);
+        saveBookmarks();
+        if (c === compared) { closeComparison(); paint(); setView(viewMode); }
+        renderBookmarks();
+      };
+      thumb.append(b, del);
+      var compare = document.createElement("button");
+      compare.type = "button"; compare.className = "seg";
+      compare.textContent = "確認する";
+      compare.setAttribute("aria-label", label + "を確認する");
+      compare.onclick = function () { compareWith(c); };
+      item.append(thumb, compare);
+      el.appendChild(item);
+    });
+    el.scrollLeft = keep;
+    refreshStar();
+  }
+  /* ファンを動かす・大きさを変える等、状態が変わるたびに★の点灯を合わせる */
+  function refreshStar() {
+    var btn = $("saveCombo");
+    if (!btn) return;
+    var curKey = stateKey(currentState());
+    var faved = bookmarks.some(function (c) { return stateKey(c) === curKey; });
+    btn.setAttribute("aria-pressed", String(faved));
+    btn.textContent = faved ? "★" : "☆";
+  }
+  /* 記録した状態を戻す。paint() は色が変わると画像を1枚目に戻すので、先に鍵を合わせておく。 */
+  function restoreSnap(c) {
+    var s = c.snap;
+    $("favStatus").textContent = "";
+    if (!s) return;
+    comp.zoom = s.comp.zoom; comp.px = s.comp.px; comp.py = s.comp.py; comp.size = s.comp.size;
+    s.comp.pos.forEach(function (xy, i) { if (comp.fans[i]) { comp.fans[i].x = xy[0]; comp.fans[i].y = xy[1]; } });
+    shot.placed = s.shot.placed; shot.x = s.shot.x; shot.y = s.shot.y; shot.w = s.shot.w;
+    shopKey = c.w + "|" + c.wc; shopPick = s.shopPick;
+    shotKey = c.f + "|" + slotColors(c)[0]; shotIdx = s.shotIdx;
+    $("fanSize").value = comp.size;
+    $("photoZoom").value = Math.round(comp.zoom * 100);
+    $("shotSize").value = shot.w;
+    viewMode = s.view;
+    if (s.photo) {
+      var photo = null;
+      try { photo = localStorage.getItem(PHOTO_KEY + s.photo); } catch (e) { photo = null; }
+      if (photo) {
+        userPhoto = photo; currentPhotoId = s.photo;
+        $("photoClear").hidden = false;
+      } else {
+        /* 画像が読めない（ブラウザのデータが消された等）。配置だけ戻し、選び直しを待つ。
+           いま開いている別の画像は外す（記録と違う画像を、記録どおりの表示に見せない） */
+        userPhoto = null; currentPhotoId = null; $("photoClear").hidden = true;
+        $("favStatus").textContent = "記録した画像が見つかりません。画像を選び直すと、記録した配置で表示します。";
+      }
+    } else if (s.view === "photo") {
+      /* 画像を残せなかった記録（容量不足）。別の画像を当てはめない */
+      userPhoto = null; currentPhotoId = null; $("photoClear").hidden = true;
+    }
+    keepPanOnce = true;
+  }
+  /* 手持ち画像を縮めて残す。そのままの dataURL は数MBあり、ブラウザの容量（数MB）を超える。 */
+  function storePhoto(id, dataURL, done) {
+    var img = new Image();
+    img.onload = function () {
+      var scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      var cv = document.createElement("canvas");
+      cv.width = Math.round(img.naturalWidth * scale); cv.height = Math.round(img.naturalHeight * scale);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      var small = cv.toDataURL("image/jpeg", 0.85);
+      try { localStorage.setItem(PHOTO_KEY + id, small); done(true); }
+      catch (e) { done(false); }
+    };
+    img.onerror = function () { done(false); };
+    img.src = dataURL;
+  }
+  function dropPhoto(c) {
+    /* 同じ手持ち画像を2件以上のお気に入りが指すことがある。ほかが使っているあいだは消さない */
+    var shared = c && c.snap && c.snap.photo && bookmarks.some(function (b) {
+      return b !== c && b.snap && b.snap.photo === c.snap.photo;
+    });
+    if (c && c.snap && c.snap.photo && !shared) {
+      try { localStorage.removeItem(PHOTO_KEY + c.snap.photo); } catch (e) { /* 無視 */ }
+    }
+  }
+  /* 比べる対象を c にする。比較中に別のお気に入りへ切り替えるときは、編集中の状態を取り直さない */
+  function compareWith(c) {
+    if (!compared) trial = captureAll();
+    compared = c;
+    document.querySelector(".wrap").classList.add("comparing");
+    $("compareBar").hidden = false;
+    showComparison(true);
+    $("showSaved").focus();
+  }
+  function closeComparison() {
+    compared = null;
+    if (trial) { applyAll(trial); trial = null; }
+    document.querySelector(".wrap").classList.remove("comparing");
+    $("compareBar").hidden = true;
+  }
+  function initBookmarks() {
+    bookmarks = loadBookmarks();
+    $("showSaved").onclick = function () { showComparison(true); };
+    $("showTrial").onclick = function () { showComparison(false); };
+    $("endCompare").onclick = function () {
+      var index = bookmarks.indexOf(compared);
+      closeComparison();
+      paint();
+      setView(viewMode);
+      $("comboChips").children[index].querySelector(".seg").focus();
+    };
+    /* プレビューの拡大表示。Esc でも閉じる。広げたあとは枠の寸法が変わるので、
+       画像とファンの配置を測り直す。 */
+    /* 画像は枠を横に広げると縦がはみ出して切れる。拡大中は画像の縦横比から枠の幅を決め、
+       画像全体が画面に収まるようにする（ファンの位置は枠に対する % なので崩れない）。 */
+    function fitExpanded() {
+      var on = document.querySelector(".preview").classList.contains("expanded");
+      var img = $("photoImg"), width = "";
+      if (on && !$("canvasBox").hidden && img.naturalWidth) {
+        /* 狭い画面は下に操作パネルを置くので、画像は画面の半分まで（CSS の 50svh と揃える） */
+        var maxH = window.innerWidth < 760 ? window.innerHeight * 0.5 : window.innerHeight - 230;
+        /* 右横のボタンの列（56px＋すき間 8px）が枠の外に出るので、そのぶん枠を狭める */
+        var room = $("shotFrame").parentElement.clientWidth - 64;
+        width = Math.max(160, Math.min(960, room, maxH * img.naturalWidth / img.naturalHeight)) + "px";
+      }
+      $("canvasBox").style.maxWidth = width;
+      $("shotFrame").style.maxWidth = width;
+      if (!$("canvasBox").hidden) { clampPan(); applyComposer(); }
+      applyFanShot();
+    }
+    /* 拡大中は下の節にある操作（ファンの数・大きさ・画像の大きさ・個別の色・実物画像の大きさ）を
+       横のパネルへ移す。要素ごと移すのでイベントも値もそのまま。閉じたら目印の位置へ戻す。 */
+    var sideParts = ["composer", "shotCtl"].map(function (id) {
+      var el = $(id), mark = document.createComment(id);
+      el.parentNode.insertBefore(mark, el);
+      return { el: el, mark: mark };
+    });
+    function moveSideParts(on) {
+      sideParts.forEach(function (part) {
+        if (on) $("expandSide").appendChild(part.el);
+        else part.mark.parentNode.insertBefore(part.el, part.mark.nextSibling);
+      });
+    }
+    /* 拡大の前の位置を覚えておき、閉じたら戻す。スマホでは上に貼り付いていたプレビューが重ね表示になり、
+       中身が詰まった分だけブラウザがスクロール位置を動かす（0 に戻っていた） */
+    var scrollBeforeExpand = 0;
+    function setExpanded(on) {
+      if (on) scrollBeforeExpand = window.scrollY;
+      moveSideParts(on);
+      document.querySelector(".preview").classList.toggle("expanded", on);
+      if (!on) window.scrollTo(0, scrollBeforeExpand);
+      $("expandPreview").setAttribute("aria-pressed", String(on));
+      $("expandPreview").textContent = on ? "閉じる" : "拡大";
+      fitExpanded();
+    }
+    $("photoImg").addEventListener("load", fitExpanded);
+    window.addEventListener("resize", function () {
+      if (document.querySelector(".preview.expanded")) fitExpanded();
+    });
+    $("expandPreview").addEventListener("click", function () {
+      setExpanded(!document.querySelector(".preview").classList.contains("expanded"));
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && document.querySelector(".preview.expanded")) setExpanded(false);
+    });
+    $("saveCombo").addEventListener("click", function () {
+      var cur = currentState(), key = stateKey(cur);
+      var at = -1;
+      bookmarks.forEach(function (c, i) { if (stateKey(c) === key) at = i; });
+      $("favStatus").textContent = "";
+      /* 同じボタンで保存と取り消しを兼ねる。一覧の丸の右上にも × で削除を置いている
+         （2026-12-11 ユーザー指示。以前は押し間違いを避けて置いていなかった）。 */
+      if (at >= 0) {
+        dropPhoto(bookmarks[at]);
+        bookmarks.splice(at, 1);
+        if (cur.snap.photo === currentPhotoId) currentPhotoId = null;
+        finishSave();
+        return;
+      }
+      if (cur.snap.photo === "new") {
+        /* 新しく選んだ画像は、縮めて別キーに置いてから一覧に足す */
+        var id = Date.now().toString(36);
+        storePhoto(id, userPhoto, function (ok) {
+          if (ok) { cur.snap.photo = id; currentPhotoId = id; }
+          else {
+            delete cur.snap.photo;
+            $("favStatus").textContent = "画像はこの端末の容量が足りず残せませんでした。配置と色だけ残しました。";
+          }
+          bookmarks.unshift(cur);
+          finishSave();
+        });
+        return;
+      }
+      bookmarks.unshift(cur);
+      finishSave();
+    });
+    function finishSave() {
+      while (bookmarks.length > BM_MAX) dropPhoto(bookmarks.pop());
+      saveBookmarks();
+      renderBookmarks();
+    }
+    renderBookmarks();
+  }
+
   /* ---- M6: URL に状態を載せる（LINE 共有・SEO・ブックマークが全部これで成立） ---- */
+  function readProductColor(value, products) {
+    /* 型番にも色IDにもハイフンがあるため、登録された組で照合する。 */
+    for (var i = 0; i < products.length; i++) {
+      var product = products[i], prefix = product.id + "-";
+      if (!value || !value.startsWith(prefix)) continue;
+      var color = findById(colorsOf(product), value.slice(prefix.length));
+      if (color) return { id: product.id, color: color.id };
+    }
+    return null;
+  }
   function readURL() {
     var q = new URLSearchParams(location.search);
-    var w = q.get("wear"), f = q.get("fan"), b = q.get("battery");
-    if (w) {
-      var j = w.lastIndexOf("-");
-      state.wearId = w.slice(0, j); state.wearColor = w.slice(j + 1);
+    var w = readProductColor(q.get("wear"), P.wears);
+    var f = readProductColor(q.get("fan"), P.fans);
+    var bat = findById(P.batteries, q.get("battery"));
+    var defaultFan = P.fans[1] || P.fans[0];
+    state.wearId = w ? w.id : P.wears[0].id;
+    state.wearColor = w ? w.color : colorsOf(P.wears[0])[0].id;
+    state.fanId = f ? f.id : defaultFan.id;
+    state.fanColor = f ? f.color : defaultFan.colors[0].id;
+    state.batteryId = bat ? bat.id : null;
+    var extra = new URLSearchParams((location.hash || "").slice(1));
+    var count = extra.get("count");
+    var ids = (extra.get("fans") || "").split(",");
+    if (!f || !validSlots(ids, fanById(f.id))) {
+      ids = Array(f && /^[1-4]$/.test(count) ? Number(count) : 2).fill(state.fanColor);
     }
-    if (f) {
-      var i = f.lastIndexOf("-");
-      state.fanId = f.slice(0, i); state.fanColor = f.slice(i + 1);
-    }
-    if (b) state.batteryId = b;
+    restoreSlots(ids, state.fanColor);
   }
   function writeURL() {
+    /* 往復検査（tools/roundtrip.cjs）の簡易 DOM には documentElement が無いので、無ければ判定しない */
+    var root = document.documentElement;
+    if (root && root.classList && root.classList.contains("entry-on")) return;
     var q = new URLSearchParams();
+    var ids = currentCombo().fans;
+    var uniform = ids.every(function (id) { return id === ids[0]; });
     q.set("wear", state.wearId + "-" + state.wearColor);
-    q.set("fan", state.fanId + "-" + state.fanColor);
-    q.set("battery", state.batteryId);
-    history.replaceState(null, "", location.pathname + "?" + q.toString());
+    q.set("fan", state.fanId + "-" + (uniform ? ids[0] : state.fanColor));
+    if (state.batteryId) q.set("battery", state.batteryId);
+    /* 同色2基の URL は従来どおり。他の基数と個別配色はフラグメントで渡す。 */
+    var suffix = uniform ? (ids.length === 2 ? "" : "#count=" + ids.length)
+                         : "#fans=" + ids.map(encodeURIComponent).join(",");
+    var search = "?" + q.toString();
+    if (location.search !== search || location.hash !== suffix) {
+      history.replaceState(null, "", location.pathname + search + suffix);
+      $("copyState").textContent = "";
+    }
+    q.delete("fan");
+    $("fanListLink").href = "./fan-colors/?" + q.toString() + "#year";
   }
 
   function fanById(id) {
@@ -410,10 +1433,6 @@
   function colorById(list, id) {
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     return list[0];
-  }
-  function batteryById(id) {
-    for (var i = 0; i < P.batteries.length; i++) if (P.batteries[i].id === id) return P.batteries[i];
-    return P.batteries[0];
   }
 
   /* ---- 判定: 6-3' のペア列挙を引き当てるだけ。軸の計算はしない ---- */
@@ -425,22 +1444,29 @@
     return null;  /* 表に無い = 不明。沈黙を OK と解釈しない */
   }
 
-  function renderChips(el, colors, selectedId, onPick) {
+  function labelColorChoice(button, sample, product, color) {
+    var suffix = saleSuffix(product, color);
+    button.setAttribute("aria-label", color.name + "（" + color.id + "）" + suffix);
+    button.title = color.name + suffix;
+    if (suffix) {
+      var mark = document.createElement("span");
+      mark.className = "saleMark";
+      mark.setAttribute("aria-hidden", "true");
+      sample.appendChild(mark);
+    }
+  }
+
+  function renderChips(el, wear, selectedId, onPick) {
     var keepScroll = el.scrollLeft;   /* 再描画で横スクロール位置を失わない（M3 の1行スクロール前提） */
     el.textContent = "";
-    colors.forEach(function (c) {
+    colorsOf(wear).forEach(function (c) {
       var b = document.createElement("button");
       b.type = "button";
       b.className = "chip";
       b.setAttribute("aria-pressed", String(c.id === selectedId));
-      b.setAttribute("aria-label", c.name + "（" + c.id + "）");
-      b.title = c.name;
       if (c.pattern) b.setAttribute("data-pattern", c.pattern.template || "unknown");
       var i = document.createElement("i");
       if (c.hex) i.style.setProperty("--c", c.hex);
-      /* 「メタリックゴールド」のように色名が本体色ではなくレタリングを指す色がある。
-         本体色だけ出すと名前と見た目が食い違うので、金の縁で示す。 */
-      if (c.letteringHex) i.style.boxShadow = "inset 0 0 0 3px " + c.letteringHex;
       /* テンプレートを持つ柄はチップにも同じ配色を反映する。
          プレビューだけ柄でチップが灰色だと、どの色を選んでいるか分からない。 */
       if (c.pattern && c.pattern.template === "blob-camo") {
@@ -457,6 +1483,7 @@
           "repeating-linear-gradient(115deg, transparent 0 7px, " + c.pattern.ink + " 7px 8px)";
       }
       b.appendChild(i);
+      labelColorChoice(b, b, wear, c);
       b.addEventListener("click", function () { onPick(c.id); });
       el.appendChild(b);
     });
@@ -476,123 +1503,453 @@
     });
   }
 
-  function paint() {
-    var wear = wearById(state.wearId);
-    var wearColors = colorsOf(wear);
-    var wc = colorById(wearColors, state.wearColor);
-    var fan = fanById(state.fanId);
-    var fc = colorById(fan.colors, state.fanColor);
-    var bat = batteryById(state.batteryId);
-
-    /* --- SVG 着色: 色はデータ、絵は不変（計画書 2-1） --- */
-    /* 柄物の扱い。
-       pattern がオブジェクト（テンプレート指定あり）なら、実物から採取した配色を
-       テンプレートに注入して描く。テンプレートを持たない柄は従来どおり
-       「描けないことが分かる」非表現的ハッチに退避する。 */
-    var patFill = null;
-    if (wc.pattern && wc.pattern.template === "outline-camo") {
-      document.getElementById("camoGround").setAttribute("fill", wc.pattern.ground);
-      var ink = document.getElementById("camoInk");
-      ink.setAttribute("stroke", wc.pattern.ink);
-      /* 線幅は面積比から幾何的に出す。
-         タイル 100x100 に走る線の総長がおよそ 560 なので 線幅 = 面積 / 総長。 */
-      var TILE_AREA = 100 * 100, LINE_LEN = 560;
-      ink.setAttribute("stroke-width",
-        ((wc.pattern.inkRatio || 0.1) * TILE_AREA / LINE_LEN).toFixed(2));
-      patFill = "url(#camo-outline)";
-    } else if (wc.pattern && wc.pattern.template === "blob-camo") {
-      var pal = wc.pattern.colors || [];
-      if (pal[0]) document.getElementById("blobGround").setAttribute("fill", pal[0].hex);
-      if (pal[1]) document.getElementById("blobMid").setAttribute("fill", pal[1].hex);
-      if (pal[2]) document.getElementById("blobLight").setAttribute("fill", pal[2].hex);
-      /* 面積比に合わせて斑の大きさを寄せる。テンプレートの既定は 2番目≈26% / 3番目≈15%。 */
-      if (pal[1]) document.getElementById("blobMid")
-        .setAttribute("transform", "translate(60,60) scale(" +
-          Math.sqrt((pal[1].ratio || 0.26) / 0.26).toFixed(2) + ") translate(-60,-60)");
-      if (pal[2]) document.getElementById("blobLight")
-        .setAttribute("transform", "translate(60,60) scale(" +
-          Math.sqrt((pal[2].ratio || 0.15) / 0.15).toFixed(2) + ") translate(-60,-60)");
-      patFill = "url(#camo-blob)";
-    } else if (wc.pattern) {
-      patFill = "url(#pattern-na)";
+  function renderFanChoices(fan, wearBase) {
+    var el = $("fanChips");
+    el.style.setProperty("--wear-base", wearBase || "");
+    /* 型番が同じならボタンを残し、ウェアの下地と選択状態だけを更新する。 */
+    if (el.dataset.model !== fan.id) {
+      el.textContent = "";
+      el.dataset.model = fan.id;
+      fan.colors.forEach(function (c, index) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "fanChoice";
+        var sample = document.createElement("span");
+        sample.className = "fanSample";
+        var base = baseColor(c);
+        sample.innerHTML = '<svg viewBox="0 0 200 200" aria-hidden="true">'
+          + buildFan("C" + index, base || "url(#pattern-na)", fanDarken(base || "#3a3a3a", .45),
+                     c.letteringHex, c.guardHex, c.bladeHex) + '</svg>';
+        labelColorChoice(b, sample, fan, c);
+        b.appendChild(sample);
+        b.appendChild(document.createTextNode(c.name));
+        b.addEventListener("click", function () { state.fanColor = c.id; sync(); });
+        el.appendChild(b);
+      });
     }
-    var bodyFill = patFill || wc.hex;
-    var accentFill = patFill || (wc.accentHex || wc.hex);
-    Array.prototype.forEach.call(document.querySelectorAll(".wear-body"), function (n) { n.setAttribute("fill", bodyFill); });
-    Array.prototype.forEach.call(document.querySelectorAll(".wear-accent"), function (n) { n.setAttribute("fill", accentFill); });
-    /* ファンも柄物がある（AC08-2 マーリン＝迷彩）。ウェアと同じ扱いにする。 */
-    var fanFill = fc.hex;
-    if (fc.pattern && fc.pattern.template === "blob-camo") {
-      var fp = fc.pattern.colors || [];
-      if (fp[0]) document.getElementById("fanBlobGround").setAttribute("fill", fp[0].hex);
-      if (fp[1]) document.getElementById("fanBlobMid").setAttribute("fill", fp[1].hex);
-      if (fp[2]) document.getElementById("fanBlobLight").setAttribute("fill", fp[2].hex);
-      fanFill = "url(#camo-blob-fan)";
-    } else if (fc.pattern) {
-      fanFill = "url(#pattern-na)";
-    }
-    Array.prototype.forEach.call(document.querySelectorAll(".fan-housing"), function (n) { n.setAttribute("fill", fanFill); });
-    Array.prototype.forEach.call(document.querySelectorAll(".fan-guard"), function (n) { n.setAttribute("fill", fc.guardHex || fanFill); });
-    Array.prototype.forEach.call(document.querySelectorAll(".fan-blade path"), function (n) { n.setAttribute("fill", "rgba(255,255,255,.14)"); });
+    fan.colors.forEach(function (c, i) {
+      el.children[i].setAttribute("aria-pressed", String(c.id === state.fanColor));
+    });
+  }
 
-    /* --- 選択中の色名（チップ内に文字を詰めない: 2-0 M3 の帰結） --- */
+  /* --- 総称ファンの作図 -------------------------------------------------
+     形はメーカー共通（円形ハウジング＋ガード網＋羽根＋中央キャップ）なので、
+     ウェアの総称シルエット（2-1）と同じ理屈で1つの絵を全メーカーで使い回す。
+
+     ■ ロゴ・文字は入れない。商標なので（5-0-2 と同じ理由）。
+     ■ 色データが載る部品（外周リング / ガード網）は **フラット塗り**。
+       グラデーションを掛けると画面に出る色が実測 HEX から外れる。
+       色の正確さが看板なので、見栄えの演出より色の一致を優先する。
+     ■ 光沢は黒い部品（羽根）にだけ入れる。黒は定数なので歪む色データが無い。
+     ■ 羽根と中央キャップは常に黒（実物 AC10-2 で確認）。
+       他社で色付きの羽根が出たら bladeHex を渡して上書きする。 */
+  var FAN_C = 100;
+  function fanHex2rgb(h) { h = h.replace("#", ""); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+  function fanMix(a, b, t) {
+    var A = fanHex2rgb(a), B = fanHex2rgb(b);
+    return "#" + [0, 1, 2].map(function (i) {
+      var v = Math.max(0, Math.min(255, Math.round(A[i] + (B[i] - A[i]) * t)));
+      return ("0" + v.toString(16)).slice(-2);
+    }).join("");
+  }
+  function fanLighten(h, t) { return fanMix(h, "#ffffff", t); }
+  function fanDarken(h, t) { return fanMix(h, "#000000", t); }
+  function fanP(r, d) { var a = (d - 90) * Math.PI / 180; return [FAN_C + r * Math.cos(a), FAN_C + r * Math.sin(a)]; }
+  function fanN(n) { return Math.round(n * 100) / 100; }
+  function fanM(r, d) { var p = fanP(r, d); return "M" + fanN(p[0]) + " " + fanN(p[1]); }
+  function fanL(r, d) { var p = fanP(r, d); return "L" + fanN(p[0]) + " " + fanN(p[1]); }
+  function fanA(r, d, s) { var p = fanP(r, d); return "A" + r + " " + r + " 0 0 " + s + " " + fanN(p[0]) + " " + fanN(p[1]); }
+  function fanQ(rc, dc, r, d) { var c = fanP(rc, dc), p = fanP(r, d); return "Q" + fanN(c[0]) + " " + fanN(c[1]) + " " + fanN(p[0]) + " " + fanN(p[1]); }
+  /* 内側で細く外側で太いリブ */
+  function fanSpoke(r0, r1, d, w0, w1) {
+    var a0 = Math.atan2(w0 / 2, r0) * 180 / Math.PI, a1 = Math.atan2(w1 / 2, r1) * 180 / Math.PI;
+    return fanM(r0, d - a0) + fanL(r1, d - a1) + fanA(r1, d + a1, 1) + fanL(r0, d + a0) + fanA(r0, d - a0, 0) + "Z";
+  }
+
+  /* bodyFill は HEX でも url(#pattern) でもよい（柄物のファンがあるため）。
+     形の分離に使う edge だけは必ず HEX を受け取る。
+
+     bladeHex（省略可・既定は黒）:
+       羽根が黒なのは実物 AC10-2 で確認しただけで、メーカー共通の事実ではない。
+       他社データを入れるときに色付きの羽根が出たらここに渡す。
+       ⚠️ **bladeHex を渡した瞬間、羽根は「色データが載る部品」に変わる。**
+       2-1-4 の原則どおりグラデーションを外してフラット塗りに切り替える
+       （光沢を掛けたままだと、画面に出る色が実測 HEX から外れる）。 */
+  var FAN_BLADE_DEFAULT = null;   /* null = 黒＋光沢のまま。色データを持たない */
+  function buildFan(uid, bodyFill, edgeHex, letteringHex, guardFill, bladeHex) {
+    guardFill = guardFill || bodyFill;
+    bladeHex = bladeHex || FAN_BLADE_DEFAULT;
+    /* 黒（既定）のときだけ光沢を掛ける。黒は定数なので歪む色データが無い。 */
+    var bladeFill = bladeHex || 'url(#fanBlade' + uid + ')';
+    var hubFill   = bladeHex ? fanDarken(bladeHex, .55) : "#141518";
+    var s = [];
+    s.push('<defs><linearGradient id="fanBlade' + uid + '" x1=".05" y1="0" x2=".95" y2="1">'
+      + '<stop offset="0" stop-color="#5d6066"/><stop offset=".4" stop-color="#232529"/>'
+      + '<stop offset="1" stop-color="#0b0c0e"/></linearGradient>'
+      + '<clipPath id="fanImp' + uid + '"><circle cx="100" cy="100" r="76"/></clipPath></defs>');
+
+    /* 外周リング */
+    s.push('<circle cx="100" cy="100" r="96" fill="' + bodyFill + '"/>');
+    s.push('<circle cx="100" cy="100" r="96" fill="none" stroke="' + edgeHex + '" stroke-width="1"/>');
+
+    /* レタリング相当。letteringHex を持つ色だけ描く（無い色に装飾を足さない） */
+    if (letteringHex) {
+      for (var n = 0; n < 28; n++) {
+        var d = n * (360 / 28) + 6;
+        s.push('<path d="' + fanM(91, d - 1.5) + fanA(91, d + 1.5, 1) + fanL(85, d + 1.5) + fanA(85, d - 1.5, 0) + 'Z" fill="' + letteringHex + '"/>');
+      }
+    }
+
+    /* 羽根（7枚）。既定は黒＋光沢、bladeHex 指定時はフラット塗り */
+    s.push('<circle cx="100" cy="100" r="79" fill="' + edgeHex + '"/>');
+    s.push('<g clip-path="url(#fanImp' + uid + ')"><circle cx="100" cy="100" r="76" fill="' + hubFill + '"/>');
+    for (var i = 0; i < 7; i++) {
+      var a = i * (360 / 7);
+      s.push('<path d="' + (fanM(19, a - 14) + fanQ(46, a - 13, 73, a + 6) + fanA(73, a + 34, 1) + fanQ(44, a + 29, 19, a + 18) + fanA(19, a - 14, 0))
+        + '" fill="' + bladeFill + '" stroke="#000" stroke-opacity=".5" stroke-width=".6"/>');
+    }
+    s.push('</g>');
+
+    /* ガード網。同心リングは外枠を除いて2本（中間 / 中央）。
+       中央リングは中央キャップを囲む位置に置く。外へ離すとスポークが内側へ飛び出す。 */
+    s.push('<g fill="' + guardFill + '">');
+    for (var p = 0; p < 9; p++) s.push('<path d="' + fanSpoke(23, 78, p * 40, 2.0, 3.0) + '"/>');
+    for (var q = 0; q < 9; q++) s.push('<path d="' + fanSpoke(46, 78, q * 40 + 20, 1.6, 2.6) + '"/>');
+    s.push('</g>');
+    s.push('<circle cx="100" cy="100" r="46" fill="none" stroke="' + guardFill + '" stroke-width="2.4"/>');
+    s.push('<circle cx="100" cy="100" r="23" fill="none" stroke="' + guardFill + '" stroke-width="2.4"/>');
+
+    /* 中央キャップ（常に黒） */
+    s.push('<circle cx="100" cy="100" r="21" fill="#17181b"/>');
+    s.push('<circle cx="100" cy="100" r="21" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="1"/>');
+    s.push('<path d="' + fanM(21, -150) + fanA(21, -60, 1) + '" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2" stroke-linecap="round"/>');
+    return s.join("");
+  }
+
+
+  /* ===== 購入導線 3段フォールバック（計画書 2-4-2 ④）=========================
+     1. 色を特定できる出品がある → 直リンク
+     2. 無いが出品自体はある     → 絞り込み検索へ ＋「購入画面で色を選んでください」
+     3. 出品自体が無い           → 「楽天に出品なし」と表示して公式へ
+
+     **3 が要るのが実データの結論。**AC1194 アーミーグリーンは楽天に出品がゼロで、
+     「サイトで選べるのに買えない色」が実在する。空欄を空欄のまま出す（6-5 / 5-1-3）。
+
+     データは tools/build_links.py が焼く。**links.js が無くても動く**ように、
+     見つからないものは 2 相当（検索へ逃がす）に落とす。ローカルで開いたときに
+     導線ごと消えるのが一番まずい。 */
+  var LINKS = window.PRODUCT_LINKS || null;
+
+  function linkEntry(productId, colorId) {
+    return (LINKS && LINKS.items && LINKS.items[productId + "|" + colorId]) || null;
+  }
+
+  function modelNumber(product) { return product.displayName.split(" ")[0]; }
+  function memoLine(label, product, color) {
+    var maker = makerById(product.maker);
+    return label + "：" + (maker ? maker.name : product.maker) + " " + modelNumber(product)
+         + (color ? (product.colorCodeOnly ? " 色記号 " : " ") + color.name : "") + saleSuffix(product, color);
+  }
+
+  async function copyMemo() {
+    var field = $("buyMemo"), memo = field.value;
+    try {
+      await navigator.clipboard.writeText(memo);
+      if (field.value === memo) $("memoStatus").textContent = "型番と色をコピーしました。";
+    } catch (e) {
+      if (field.value !== memo) return;
+      $("memoStatus").textContent = "下のメモを選択してコピーしてください。";
+      field.hidden = false;
+      field.focus();
+      field.select();
+    }
+  }
+
+  function buyRow(product, color, isWear) {
+    var label = modelNumber(product) + " " + color.name;
+    var e = linkEntry(product.id, color.id);
+    var row = document.createElement("div");
+    row.className = "buyRow";
+
+    if (e && e.stage === 3) {
+      /* 買えないことを隠さない。CTA の形で出すと「押せば買える」に読める */
+      row.className = "nostock";
+      row.textContent = label + " は楽天市場に出品が見つかりませんでした。";
+      if (e.url) {
+        var oa = document.createElement("a");
+        oa.href = e.url; oa.target = "_blank"; oa.rel = "noopener";
+        oa.textContent = "メーカー公式サイトで取扱いを確認する";
+        row.appendChild(document.createElement("br"));
+        row.appendChild(oa);
+      }
+      return row;
+    }
+
+    var a = document.createElement("a");
+    a.className = "cta" + (isWear ? "" : " sub");
+    a.target = "_blank"; a.rel = "noopener";
+    if (e && e.stage === 1) {
+      a.href = e.url;
+      a.textContent = "「" + label + "」の商品ページへ";
+    } else {
+      /* stage 2 と、links.js が無いときの既定。色は購入画面で選ぶ必要がある */
+      var maker = makerById(product.maker);
+      var makerName = maker ? (maker.searchName || maker.name) : product.maker;
+      a.href = e && e.url
+        ? e.url
+        : "https://search.rakuten.co.jp/search/mall/" + encodeURIComponent(makerName + " " + label) + "/";
+      a.textContent = "「" + label + "」を楽天市場で探す";
+    }
+    row.appendChild(a);
+
+    var note = document.createElement("span");
+    note.className = "src";
+    if (e && e.stage === 1) {
+      note.textContent = "単品の出品：" + (e.shop || "楽天市場");
+    } else if (e) {
+      note.textContent = "この色だけの出品が見つかりませんでした。購入画面で色を選んでください。";
+    } else {
+      /* links.js が無い＝出品状況を測っていない。**測っていないことを断定しない。**
+         「単品の出品が無い」と書けるのは、実際に検索して無かったときだけ。 */
+      note.textContent = "楽天市場の検索結果を開きます。";
+    }
+    /* choice は価格差しか示さず、出品ごとの取扱サイズは不明。 */
+    if (isWear) note.textContent += " サイズは商品ページでご確認ください。";
+    row.appendChild(note);
+    return row;
+  }
+
+  function fanDrawing(uid, fan, color) {
+    var base = baseColor(color);
+    var fill = base || "url(#pattern-na)";
+    if (color.pattern && color.pattern.template === "blob-camo") {
+      /* 柄の形は共用し、基ごとの配色は型番・色別の定義にする。 */
+      var id = "camo-" + fan.id + "-" + color.id;
+      if (!$(id)) {
+        var template = $("camo-blob-fan");
+        var pattern = template.cloneNode(true);
+        pattern.id = id;
+        color.pattern.colors.forEach(function (c, i) {
+          if (pattern.children[i]) pattern.children[i].setAttribute("fill", c.hex);
+        });
+        template.parentNode.appendChild(pattern);
+      }
+      fill = "url(#" + id + ")";
+    }
+    return buildFan(uid, fill, fanDarken(base || "#3a3a3a", .45), color.letteringHex,
+                    color.guardHex || fill, color.bladeHex);
+  }
+
+  /* 「確認する」を押す前の編集中の状態。比較中はお気に入りの状態を画面に当てて見せるので、
+     ここに退避しておき、切り替え・終了のときに戻す。 */
+  var trial = null;
+  function captureAll() {
+    return {
+      state: { wearId: state.wearId, wearColor: state.wearColor, fanId: state.fanId,
+               fanColor: state.fanColor, batteryId: state.batteryId },
+      comp: JSON.parse(JSON.stringify(comp)),
+      shot: { placed: shot.placed, x: shot.x, y: shot.y, w: shot.w },
+      shopKey: shopKey, shopPick: shopPick, shotKey: shotKey, shotIdx: shotIdx,
+      viewMode: viewMode, userPhoto: userPhoto, currentPhotoId: currentPhotoId
+    };
+  }
+  function applyAll(t) {
+    Object.keys(t.state).forEach(function (k) { state[k] = t.state[k]; });
+    /* コピーを当てる。配列をそのまま渡すと、次にお気に入りを当てたとき退避側の
+       ファン位置まで書き換わり、交互に押すたびに位置がずれた */
+    var copy = JSON.parse(JSON.stringify(t.comp));
+    Object.keys(copy).forEach(function (k) { comp[k] = copy[k]; });
+    shot.placed = t.shot.placed; shot.x = t.shot.x; shot.y = t.shot.y; shot.w = t.shot.w;
+    shopKey = t.shopKey; shopPick = t.shopPick; shotKey = t.shotKey; shotIdx = t.shotIdx;
+    viewMode = t.viewMode; userPhoto = t.userPhoto; currentPhotoId = t.currentPhotoId;
+    $("fanSize").value = comp.size;
+    $("photoZoom").value = Math.round(comp.zoom * 100);
+    $("shotSize").value = shot.w;
+    $("photoClear").hidden = !userPhoto;
+  }
+  /* お気に入りの状態を当てる（一覧の丸を押したときと同じ戻し方） */
+  function applyBookmark(c) {
+    state.wearId = c.w; state.wearColor = c.wc;
+    state.fanId = c.f; state.fanColor = c.fc;
+    state.batteryId = findById(P.batteries, c.b) ? c.b : null;
+    restoreSlots(slotColors(c), c.fc);
+    restoreSnap(c);
+  }
+  function showComparison(saved) {
+    showingSaved = saved;
+    $("showSaved").setAttribute("aria-pressed", String(saved));
+    $("showTrial").setAttribute("aria-pressed", String(!saved));
+    if (saved) applyBookmark(compared);
+    else if (trial) applyAll(trial);
+    render();
+    setView(viewMode);
+  }
+
+  function renderPreview(c, parts) {
+    var wc = parts.wc, wear = parts.wear, colors = parts.colors;
+    /* --- 色の表示。**ウェアの絵は描かない**（2026-08-12）---
+       柄は再現しない。実物の柄の形をこちらが作った図で埋めると、偽の HEX を出すのと
+       同じ理由で 2-2 の免責を破る。**面積が最大の色をベースカラーとして出し、
+       柄であることを文字で言う。**形は商品画像タブが担う。 */
+    var wearBase = baseColor(wc);
+    var wearNote = "";
+    if (wc.pattern) {
+      wearNote = "柄物です。ここではベースカラーだけを表示しています（柄は再現できません）";
+    } else if (wc.note) {
+      /* 色ごとの但し書き（黒つぶれ・配色切替・柄を確認できていない等）。柄の注記と同じ欄に出す */
+      wearNote = wc.note;
+    }
+    $("swWearFill").style.background = wearBase || "#d8dbdf";
+    $("swWearFill").setAttribute("data-na", wearBase ? "0" : "1");
+    /* 配色切替がある色は、その色も面に出す。無地の切替は柄より優先する（実物がそう）。 */
+    $("swWearFill").style.borderBottom = wc.accentHex ? ("14px solid " + wc.accentHex) : "";
+    var mountLabel = wear.fanMount
+      ? ({ back: "背中ファン", side: "サイドファン", highback: "ハイバック" }[wear.fanMount])
+      : "";
+
+    /* 番号順に並べる。画像の上で動かした座標は使わない。 */
+    var sw = $("swFan");
+    sw.setAttribute("viewBox", "0 0 " + (200 * colors.length) + " 200");
+    sw.innerHTML = colors.map(function (color, i) {
+      return '<g transform="translate(' + (200 * i) + ',0)">' + fanDrawing("S" + i, parts.fan, color) + '</g>';
+    }).join("");
+
+    /* --- 選択中の色（チップ内に文字を詰めない: 2-0 M3 の帰結） ---
+       🆕 2026-08-13: 色見本の下に出していた「色名＋HEX＋ファン位置」をここへ寄せた。
+       **同じ画面で色名を2回言わない。**HEX は 5-1-3（色番・HEX で探す人）の入口なので残す。 */
     $("selected").textContent = "";
-    [["ウェア", wc], ["ファン", fc]].forEach(function (pair) {
+    $("wearColorNote").hidden = !wear.colorCodeOnly;
+    var rows = [["ウェア", wc, mountLabel, wear]];
+    var unique = Array.from(new Set(colors));
+    unique.forEach(function (color) {
+      var slots = [];
+      colors.forEach(function (item, i) { if (item === color) slots.push(i + 1); });
+      rows.push([unique.length === 1 ? "ファン" : slots.join("・") + "基目", color,
+                 unique.length === 1 ? colors.length + "基" : "", parts.fan]);
+    });
+    if (compared) {
+      var title = document.createElement("b");
+      title.textContent = (showingSaved ? "お気に入り" : "いまの組み合わせ") + "（比較中・閲覧のみ）";
+      $("selected").appendChild(title);
+      rows[0][0] += " " + modelNumber(wear);
+      rows[1][0] = modelNumber(parts.fan) + " " + rows[1][0];
+    }
+    rows.forEach(function (t) {
+      var color = t[1];
       var span = document.createElement("span");
       var b = document.createElement("b");
-      b.textContent = pair[0] + " " + pair[1].name;
+      b.textContent = t[0] + " " + color.name + saleSuffix(t[3], color);
+      span.appendChild(b);
       var code = document.createElement("span");
       code.className = "code";
-      code.textContent = "（" + pair[1].id + "）";
-      span.appendChild(b); span.appendChild(code);
+      /* 2026-12-11: HEX と色の ID は出さない（ユーザー判断）。内部の値をそのまま並べると
+         調整用の画面に見える。HEX・色番で探す人の入口はファン色一覧に残っている。 */
+      code.textContent = t[2] ? " ／ " + t[2] : "";
+      span.appendChild(code);
       $("selected").appendChild(span);
     });
+    var bat = findById(P.batteries, c.b);
+    if (compared || (bat && isDiscontinued(bat))) {
+      var battery = document.createElement("span");
+      battery.textContent = "バッテリー " + (bat ? modelNumber(bat) + saleSuffix(bat) : "未選択");
+      $("selected").appendChild(battery);
+    }
 
     var note = $("patternNote");
-    var pn = (wc.pattern && wc.patternNote) || (fc.pattern && fc.patternNote) || "";
+    /* 柄の注記。**もう形を描いていないので「柄の形はイメージです」は成り立たない。**
+       データ側の patternNote は商品画像タブ用に残し、簡易プレビューでは
+       「再現できない」ことを言う。 */
+    var patterned = colors.find(function (color) { return color.pattern && color.patternNote; });
+    var pn = wearNote || (patterned && patterned.patternNote) || "";
     if (pn) { note.hidden = false; note.textContent = pn; }
     else { note.hidden = true; note.textContent = ""; }
+  }
 
-    /* 3型の切替は袖の表示だけ。身頃・フード・ファンは共通（2-1 の総称シルエット方式） */
-    /* hidden プロパティは HTMLElement のもので SVG 要素には効かない（実測で判明）。
-       inline style で明示的に切り替える。 */
-    $("sleeveShort").style.display = (wear.type === "short") ? "inline" : "none";
-    $("sleeveLong").style.display  = (wear.type === "long")  ? "inline" : "none";
+  function paint() {
+    if (compared) { showComparison(showingSaved); return; }
+    render();
+  }
+  function render() {
+    /* 選択ボタンを作り直した後も、同じグループの同じ位置から Tab を続けられるようにする。 */
+    var focused = document.activeElement;
+    var group = focused && focused.matches('[role="group"] > button') && focused.parentElement;
+    var focusIndex = group ? Array.prototype.indexOf.call(group.children, focused) : -1;
+    var c = currentCombo(), parts = comboParts(c);
+    var wear = parts.wear, wc = parts.wc, fan = parts.fan;
+    var bat = findById(P.batteries, c.b);
+    var used = Array.from(new Set(parts.colors));
+    renderPreview(c, parts);
+    renderFanShot(fan, parts.colors[0]);
+    renderComposerControls(fan);
+    parts.colors.forEach(function (color, i) {
+      $("fanOv" + i).innerHTML = '<svg viewBox="0 0 200 200" aria-hidden="true">'
+        + fanDrawing("P" + i, fan, color) + '</svg>';
+    });
+    /* 商品画像はウェアの色ごとに別物。**色が変わったときだけ**先頭に戻す。
+       毎回戻すと、ファンの色を変えるたびに選んだ画像が飛ぶ。 */
+    var key = state.wearId + "|" + state.wearColor;
+    if (key !== shopKey) { shopKey = key; shopPick = 0; }
+    if (viewMode === "shop") setView("shop");
+    /* **選択の輪を書いているのは applyComposer だけ。**paint() から呼んでいなかったため、
+       選び直しても解除しても輪が更新されなかった（画像タブでは setView も走らない）。 */
+    else if (!$("canvasBox").hidden) applyComposer();
 
-    $("wearName").textContent = "出典: " + wear.source;
+    /* 出典の URL をむき出しで並べない。ドメインだけを見せてリンクにする */
+    var srcBox = $("wearName"); srcBox.textContent = "";
+    if (wear.source) {
+      var srcLink = document.createElement("a");
+      srcLink.href = "https://" + wear.source; srcLink.target = "_blank"; srcLink.rel = "noopener";
+      srcLink.textContent = "仕様の出典（" + wear.source.split("/")[0] + "）";
+      srcBox.appendChild(srcLink);
+    }
     $("updatedAt").textContent = P.meta.updatedAt;
 
-    renderSegs($("wearModels"), P.wears, state.wearId, function (w) { return w.displayName; }, function (id) {
-      state.wearId = id;
-      var cs = colorsOf(wearById(id));
-      /* 同じ色番が別型番にも存在するなら維持する（色を選び直させない） */
-      if (!cs.some(function (c) { return c.id === state.wearColor; })) state.wearColor = cs[0].id;
-      sync();
+    /* メーカーのタブ。**選択中のメーカーは state に持たない。**選んでいるウェアから
+       引けば済むので、2箇所に同じ事実を持って食い違う余地を作らない（M6 の URL も増えない）。 */
+    renderMakerTabs($("wearMakers"), P.wears, wear.maker, function (id) {
+      pickWear(ofMaker(P.wears, id)[0].id);
     });
-    renderChips($("wearChips"), wearColors, state.wearColor, function (id) {
+    renderSegs($("wearModels"), ofMaker(P.wears, wear.maker), state.wearId,
+      function (w) { return brandLabel(P.wears, w) + saleSuffix(w); }, pickWear);
+    renderChips($("wearChips"), wear, state.wearColor, function (id) {
       state.wearColor = id; sync();
     });
-    renderSegs($("fanModels"), P.fans, state.fanId, function (f) { return f.displayName; }, function (id) {
-      state.fanId = id; state.fanColor = fanById(id).colors[0].id; sync();
+    /* ファンも同じ形にする。ここの軸は**社名ではなくブランド**（バートル AIRCRAFT ／
+       空調服(R)）。6-2 ⑧ のとおりデバイスは空調服(R) ブランドで各社共通の可能性が高く、
+       「自重堂のファン」という言い方ができない。makers 側の表示名がそのままブランドになっている。 */
+    renderMakerTabs($("fanMakers"), P.fans, fan.maker, function (id) {
+      pickFan(ofMaker(P.fans, id)[0].id);
     });
-    renderChips($("fanChips"), fan.colors, state.fanColor, function (id) {
-      state.fanColor = id; sync();
-    });
-    renderSegs($("batteryModels"), P.batteries, state.batteryId, function (b) {
-      return b.displayName + " " + b.voltage + "（" + b.generation + "）";
+    renderSegs($("fanModels"), ofMaker(P.fans, fan.maker), state.fanId,
+      function (f) { return brandLabel(P.fans, f) + saleSuffix(f); }, pickFan);
+    renderFanChoices(fan, baseColor(wc));
+    renderSegs($("batteryModels"), [{id: null}].concat(P.batteries), state.batteryId, function (b) {
+      if (b.id === null) return "未選択";
+      return b.displayName + " " + b.voltage + (b.generation == null ? "" : "（" + b.generation + "）") + saleSuffix(b);
     }, function (id) { state.batteryId = id; sync(); });
 
     /* --- 判定結果（互換は主役ではない。結果に添える情報） --- */
-    var hit = judge(bat.id, fan.id);
-    var mark, head, detail, src = "";
-    if (hit && hit.status === "ok") {
-      mark = "🟢"; head = "公式に対応している組み合わせです";
+    var hit = bat && judge(bat.id, fan.id);
+    var mark, head, detail;
+    if (!bat) {
+      mark = "⚪"; head = "互換性は未確認です";
+      detail = "使うバッテリーを選ぶと互換性を確認できます";
+    } else if (hit && hit.status === "ok") {
+      mark = "🟢"; head = "公式互換表で対応を確認できるバッテリーとファンです";
       detail = bat.displayName + "（" + bat.voltage + "） + " + fan.displayName
              + (hit.cable ? " / ファンケーブル " + hit.cable : "")
              + " ・ 充電器 " + bat.charger
              + (hit.note ? "（" + hit.note + "）" : "");
+    } else if (!hit && fan.maker !== bat.maker) {
+      /* 互換表に無い他社製ファン。メーカーの公式回答は「他メーカーのファンは使用できません」
+         （計画書 9-9-1）。警告文と食い違わないよう「判定できません」にしない。
+         単品の購入は自由なので、購入リンクは残す（2026-12-12 ユーザー判断） */
+      var batMaker = makerById(bat.maker);
+      mark = "🔴"; head = "メーカーが使用を認めていない組み合わせです";
+      detail = (batMaker ? batMaker.name : "バッテリーのメーカー") + "の公式回答では、他メーカーのファンは使用できないとされています。";
     } else if (hit && hit.status === "ok_note") {
-      mark = "🟡"; head = "使えますが、本来の性能は出ません";
+      /* 公式の文言は「使用時間・風量は同年モデル使用時と異なります」。性能が落ちるとは言っていない */
+      mark = "🟡"; head = "使えますが、使用時間・風量が同年モデルとは異なります";
       detail = (hit.note || "") + (hit.cable ? " / 要 " + hit.cable : "");
     } else if (hit && hit.status === "conditional") {
       /* サンエスの △（30V 設定では停止・24V にすると稼働）のような、
@@ -606,61 +1963,715 @@
       mark = "🔴"; head = "使用できない組み合わせです";
       detail = (hit.note || "") + " 物理的に接続できても使用しないでください。";
     } else {
-      mark = "🟡"; head = "公式の互換表に記載がありません";
-      detail = bat.displayName + "（" + bat.generation + "年）と " + fan.displayName
-             + "（" + fan.generation + "年）は世代が異なります。記載が無い組み合わせを「使える」と判断しないでください。";
+      mark = "🟡"; head = "互換性を判定できません";
+      detail = bat.displayName + " と " + fan.displayName + " の対応を確認できる資料がありません。"
+             + "記載が無い組み合わせを「使える」と判断しないでください。";
     }
-    if (hit) { var s = P.sources[hit.source]; if (s) src = "出典: " + s.label + " " + s.url; }
+    var s = hit && P.sources[hit.source];
     $("verdictMark").textContent = mark;
     $("verdictHead").textContent = head;
     $("verdictDetail").textContent = detail;
-    $("verdictSrc").textContent = src;
+    /* 出典は URL をむき出しにせず、名前をリンクにする */
+    var vs = $("verdictSrc"); vs.textContent = "";
+    if (s) {
+      vs.appendChild(document.createTextNode("出典："));
+      var va = document.createElement("a");
+      va.href = s.url; va.target = "_blank"; va.rel = "noopener"; va.textContent = s.label;
+      vs.appendChild(va);
+    }
 
     /* 他社ミックスは既知の痛み → 簡潔な警告に留める（1-1'） */
-    $("mixWarn").hidden = true;
+    var mixPower = bat && fan.maker !== bat.maker, mixWear = wear.maker !== fan.maker;
+    $("mixWarnPower").hidden = !mixPower;
+    $("mixWarnWear").hidden = !mixWear;
+    $("mixWarn").hidden = !mixPower && !mixWear;
 
     /* --- 検索導線: Phase 1 は検索クエリ付きリンク。API 連携は Phase 3 ---
        6-4 の安全設計: 🔴 の組み合わせに購入導線を出さない。物理的に接続できてしまう
        組み合わせを「買える形」で見せた時点で、注意喚起の意味が消える。
        代わりに、そのバッテリーで実際に使えるファンを提示して逃がす。 */
     var isNg = hit && hit.status === "ng";
-    var link = $("searchLink"), alt = $("altPath");
+    var buy = $("buyLinks");
+    $("purchase").hidden = !!isNg;
+    $("buyUnchecked").hidden = !!bat;
+    $("altPath").hidden = !isNg;
+    $("altFans").textContent = "";
+    buy.textContent = "";
+    var items = [{label: "ウェア", product: wear, color: wc}].concat(used.map(function (color) {
+      return {label: "ファン", product: fan, color: color};
+    }));
+    if (bat) items.push({label: "バッテリー", product: bat});
+    var memo = isNg ? "" : items.map(function (item) {
+      return memoLine(item.label, item.product, item.color);
+    }).join("\n");
+    if ($("buyMemo").value !== memo) {
+      $("buyMemo").value = memo;
+      $("buyMemo").hidden = true;
+      $("memoStatus").textContent = "";
+    }
     if (isNg) {
-      link.hidden = true;
-      var usable = P.compatibility
-        .filter(function (p) { return p.battery === bat.id && p.status !== "ng"; })
-        .map(function (p) { var f = fanById(p.fan); return f ? f.displayName : p.fan; });
-      alt.hidden = false;
-      alt.textContent = usable.length
-        ? bat.displayName + " で使えるファン: " + usable.join(" / ")
+      P.fans.forEach(function (f) {
+        var pair = judge(bat.id, f.id);
+        if (!pair || !["ok", "ok_note", "conditional", "assist"].includes(pair.status)) return;
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "seg";
+        b.textContent = modelNumber(f) + saleSuffix(f) + " に切り替える";
+        b.onclick = function () { pickFan(f.id); };
+        $("altFans").appendChild(b);
+      });
+      $("altNote").textContent = $("altFans").childElementCount
+        ? bat.displayName + " で使用できる別のファンを選ぶと、対応条件を確認できます。"
         : bat.displayName + " に対応するファンは公式互換表で確認してください。";
     } else {
-      alt.hidden = true;
-      link.hidden = false;
-      var q = ["バートル", wear.displayName.split(" ")[0], wc.name, fan.displayName.split(" ")[0], fc.name].join(" ");
-      link.href = "https://search.rakuten.co.jp/search/mall/" + encodeURIComponent(q) + "/";
-      link.textContent = "「" + wc.name + " × " + fc.name + "」を検索する";
+      items.forEach(function (item) {
+        if (item.color) buy.appendChild(buyRow(item.product, item.color, item.product === wear));
+      });
+      var ended = items.filter(function (item) { return isDiscontinued(item.product, item.color); });
+      if (ended.length) {
+        var notice = document.createElement("p");
+        notice.className = "src";
+        notice.textContent = ended.map(function (item) {
+          return modelNumber(item.product) + (item.color ? " " + item.color.name : "");
+        }).join("、") + "：メーカーの販売は終了しています。楽天の出品は在庫限りの可能性があります。";
+        buy.appendChild(notice);
+      }
+      if (LINKS && LINKS.generatedAt) {
+        var st = document.createElement("p");
+        st.className = "src";
+        /* 価格・在庫は出さないので更新時刻の隣接表示義務は無い（2-4-2 ⑥）。
+           それでも取得日を出すのは、出品状況が動くものだと読み手に分かるようにするため。 */
+        st.textContent = "出品状況は " + LINKS.generatedAt + " 時点の楽天市場の検索結果です。";
+        buy.appendChild(st);
+      }
     }
 
+    /* 保存済みかどうかは選択が変わるたびに変わる。★の状態と一覧の選択枠を追随させる。 */
+    renderBookmarks();
+
+    if (group && !focused.isConnected && group.children[focusIndex]) {
+      group.children[focusIndex].focus({ preventScroll: true });
+    }
     writeURL();
+  }
+
+  /* ===== 手持ち画像 × 自作ファン（計画書 2-1-3 ソース3 / 2-1-4）=====================
+     完璧な合成は狙わない。**置けるだけで価値がある**（素材感と色の相性が分かればいい）。
+     - 画像はユーザーの持ち物 → 権利の重心が軽い。色の免責もウェア側には要らない（実物そのもの）
+     - 置くファンは自作の絵。商品画像の切り取りは禁止（2-4-2 ⑥）なので画像は使えない
+     - **サーバーへ送らない。**FileReader で読んで DOM に載せるだけ。保存もしない
+     位置と大きさは box に対する % で持つ。px で持つと画面幅が変わった瞬間にズレる（M4 と同じ理屈）。 */
+  var COMP_MAX = 4;             /* 背中4基の機種があるので上限は4 */
+  var comp = {
+    zoom: 1, px: 0, py: 0,        /* 画像の拡大率と平行移動（px は box 幅に対する %）*/
+    size: 16,                     /* ファンの直径。box 幅に対する % */
+    count: 2,
+    sel: -1,                      /* 「個別の色」の対象。-1 は未選択。画像側をタップで解除 */
+    /* 初期配置は「2基＝腰の左右」「3・4基＝その上に1段」。どうせ動かすので目安でよい。
+       colorId は null で共通色（上で選んだ色）に従う。 */
+    fans: [{ x: 36, y: 70, colorId: null }, { x: 64, y: 70, colorId: null },
+           { x: 30, y: 45, colorId: null }, { x: 70, y: 45, colorId: null }]
+  };
+
+  function applyComposer() {
+    refreshStar();
+    var img = $("photoImg");
+    img.style.transform = "translate(" + comp.px + "px," + comp.py + "px) scale(" + comp.zoom + ")";
+    comp.fans.forEach(function (f, i) {
+      var ov = $("fanOv" + i);
+      ov.hidden = i >= comp.count;
+      ov.style.left = "clamp(calc(var(--tap) / 2), " + f.x + "%, calc(100% - var(--tap) / 2))";
+      ov.style.top = "clamp(calc(var(--tap) / 2), " + f.y + "%, calc(100% - var(--tap) / 2))";
+      ov.style.setProperty("--fan-size", comp.size + "cqw");
+      ov.setAttribute("data-sel", i === comp.sel ? "1" : "0");
+    });
+  }
+
+  /* 「ファンの数」と「個別の色」の操作系。 */
+  function renderComposerControls(fan) {
+    var cnt = $("fanCount");
+    if (!cnt.children.length) {
+      for (var n = 1; n <= COMP_MAX; n++) {
+        (function (n) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "seg"; b.textContent = n;
+          b.onclick = function () {
+            comp.count = n;
+            /* 減らして対象が消えたら、勝手に隣を選ばず未選択に戻す */
+            if (comp.sel >= n) comp.sel = -1;
+            applyComposer(); paint();
+          };
+          cnt.appendChild(b);
+        })(n);
+      }
+    }
+    Array.prototype.forEach.call(cnt.children, function (b, i) {
+      b.setAttribute("aria-pressed", String(i + 1 === comp.count));
+    });
+
+    var pick = $("fanPick"); pick.textContent = "";
+    for (var i = 0; i < comp.count; i++) {
+      (function (i) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "seg"; b.textContent = i + 1;
+        b.setAttribute("aria-pressed", String(i === comp.sel));
+        /* 押されている番号をもう一度押したら解除。画像の地をタップするのと同じ結果にする。 */
+        b.onclick = function () { comp.sel = (comp.sel === i) ? -1 : i; applyComposer(); paint(); };
+        pick.appendChild(b);
+      })(i);
+    }
+
+    var row = $("fanColorRow"); row.textContent = "";
+    var cur = comp.fans[comp.sel];
+    if (!cur) {
+      /* 未選択。**存在しない対象に色を割り当てられる状態を作らない。** */
+      var hint = document.createElement("span");
+      hint.className = "src";
+      hint.textContent = "画像の上のファンか上の番号をタップすると、その1基だけ色を変えられます";
+      row.appendChild(hint);
+      return;
+    }
+    [{ id: null, name: "共通" }].concat(fan.colors).forEach(function (c) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "seg";
+      b.textContent = c.name + saleSuffix(fan, c.id === null ? colorById(fan.colors, state.fanColor) : c);
+      b.setAttribute("aria-pressed", String((cur.colorId || null) === (c.id || null)));
+      b.onclick = function () { cur.colorId = c.id || null; paint(); };
+      row.appendChild(b);
+    });
+  }
+
+  /* 平行移動の上限。**枠からはみ出している分だけ動かせる**（＝隙間が見えるところまでは
+     動かせない）。以前は `(zoom-1)*50` を % で掛けており、拡大率1では移動量が常に 0 に
+     なっていた。画像は縦長なら等倍でも枠より高いので、そこは動かせるべきだった。
+     単位も % から px に変える。% だと横は画像幅・縦は画像高さが基準になり、
+     同じ指の移動量でも縦横で速さが変わっていた。 */
+  function clampPan() {
+    var box = $("canvasBox"), img = $("photoImg");
+    var lx = Math.max(0, (img.offsetWidth * comp.zoom - box.clientWidth) / 2);
+    var ly = Math.max(0, (img.offsetHeight * comp.zoom - box.clientHeight) / 2);
+    comp.px = Math.max(-lx, Math.min(lx, comp.px));
+    comp.py = Math.max(-ly, Math.min(ly, comp.py));
+  }
+
+  /* プレビュー枠は1つしかない。svg と画像のどちらを出すかを1箇所で決める。
+     画像が未読込のときに「手持ち画像」へ行けると空の枠が出るだけなので、案内を出す。 */
+  var viewMode = "svg";
+  var userPhoto = null;         /* 手持ち画像の dataURL。商品画像と枠を共有するので別に持つ */
+  var shopPick = 0;             /* 商品画像の候補のうち何枚目か */
+  var shopKey = null;           /* その候補がどのウェア色のものか */
+
+  /* 商品画像は表示サイズだけ付ける。**切り取りはしない**（2-4-2 ⑥ で明示的に禁止）。
+     `?_ex=` は楽天の画像配信が持つサイズ指定で、返るのは同じ絵の別サイズ。 */
+  function shopImageUrl(u, px) { return u + "?_ex=" + px + "x" + px; }
+
+  function shopImagesFor() {
+    var e = linkEntry(state.wearId, state.wearColor);
+    return (e && e.images) || [];
+  }
+
+  function setView(mode) {
+    viewMode = mode;
+    var imgs = shopImagesFor();
+    var hasPhoto = !!userPhoto;
+    var hasShop = imgs.length > 0;
+    var showBox = (mode === "photo" && hasPhoto) || (mode === "shop" && hasShop);
+
+    var showSwatch = mode === "shop" && !hasShop;
+    $("stageWrap").hidden = mode !== "svg" && !showSwatch;
+    $("canvasBox").hidden = !showBox;
+    $("photoEmpty").hidden = !(mode === "photo" && !hasPhoto) && !showSwatch;
+    if (showSwatch) {
+      $("photoEmpty").textContent = "この色は商品画像が無いため色見本で表示中";
+    } else if (mode === "photo" && !hasPhoto) {
+      $("photoEmpty").textContent = "下の「ウェアの画像を選ぶ」から画像を読み込んでください";
+    }
+    $("shopImgs").hidden = mode !== "shop" || !hasShop;
+    $("shopCredit").hidden = mode !== "shop" || !hasShop;
+    $("shopNote").hidden = mode !== "shop" || !hasShop;
+    /* 調整の部品は常に出し、画像を表示していないときは薄くして押せなくする */
+    $("composer").classList.toggle("off", !showBox);
+    $("composer").inert = !showBox;
+    $("adjustOff").style.visibility = showBox ? "hidden" : "";   /* 場所は空けたまま（下の箱がずれない） */
+
+    if (showBox) {
+      if (shopPick >= imgs.length) shopPick = 0;
+      var next = (mode === "photo") ? userPhoto : shopImageUrl(imgs[shopPick].url, 600);
+      /* 別の画像に変わったら位置を戻す。前の画像でずらした量を持ち越すと、
+         次の画像がいきなり見切れた状態で出る。 */
+      if ($("photoImg").getAttribute("src") !== next && !keepPanOnce) { comp.px = 0; comp.py = 0; }
+      keepPanOnce = false;
+      $("photoImg").src = next;
+      if (mode === "shop") renderShopStrip(imgs);
+    }
+    Array.prototype.forEach.call($("viewTabs").children, function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.view === mode));
+    });
+    if (showBox) applyComposer();
+    applyFanShot();
+  }
+
+  /* 表示中の絵・画像の枠に対する %。手持ち画像が未選択でも配置の指定は覚えておく。 */
+  var shot = { placed: false, x: 74, y: 2, w: 24 };
+  var shotImgs = [], shotIdx = 0, shotKey = "";
+
+  /* 出所は画像の中央に揃え、端では出所だけを内側へ寄せる。 */
+  function alignFanCredit(x, imageWidth, areaWidth) {
+    var cap = $("fanShotCap"), w = cap.getBoundingClientRect().width;
+    cap.style.left = (Math.max(0, Math.min(areaWidth - w, x + (imageWidth - w) / 2)) - x) + "px";
+  }
+
+  function applyFanShot() {
+    refreshStar();
+    var el = $("fanShot"), frame = $("shotFrame"), cap = $("fanShotCap"), button = $("shotReset");
+    el.style.width = shot.w + "%";
+    if (el.hidden) return;
+    /* 未読込・横長の画像など、出所とドラッグ面を両方置けない間はファン欄で見せる。 */
+    var bounds = frame.getBoundingClientRect(), credit = cap.getBoundingClientRect();
+    var creditSpace = credit.height + parseFloat(getComputedStyle(el).rowGap);
+    var minHeight = parseFloat(getComputedStyle(el.firstElementChild).minHeight) + creditSpace;
+    var fits = bounds.height >= minHeight && bounds.width >= credit.width;
+    var parent = shot.placed && fits ? frame : $("shotHome");
+    if (el.parentElement !== parent) parent.appendChild(el);
+    button.disabled = !fits && !shot.placed;
+    button.textContent = shot.placed ? "位置を戻す" : "プレビューに置く";
+    if (parent !== frame) {
+      el.style.left = el.style.top = el.style.maxHeight = "";
+      if (!el.dataset.drag) cap.style.left = "";
+      return;
+    }
+    var width = bounds.width, height = bounds.height;
+    /* 中央で出所を反転しても画像が跳ねないよう、両側に出所を置ける高さで縮小する。 */
+    el.style.maxHeight = Math.max(minHeight, height - creditSpace) + "px";
+    var rect = el.getBoundingClientRect(), imageHeight = el.firstElementChild.getBoundingClientRect().height;
+    var x = Math.max(0, Math.min(width - rect.width, shot.x * width / 100));
+    alignFanCredit(x, rect.width, width);
+    /* shot.y は画像の上端。出所だけを反転し、指と画像の距離を保つ。 */
+    var y = shot.y * height / 100, above = y + imageHeight / 2 > height / 2;
+    el.dataset.credit = above ? "above" : "below";
+    el.style.left = x / width * 100 + "%";
+    el.style.top = Math.max(0, Math.min(height - rect.height, above ? y - creditSpace : y)) / height * 100 + "%";
+  }
+
+  function initFanShot() {
+    var el = $("fanShot"), handle = $("fanShotImg").parentElement;
+    var frame = $("shotFrame"), button = $("shotReset"), drag = null;
+    var observer = new ResizeObserver(applyFanShot);
+    observer.observe(frame);
+    observer.observe(el);
+    observer.observe($("fanShotCap"));
+
+    function followPointer(e, r) {
+      shot.x = (e.clientX - r.left) / r.width * 100 - drag.grip * shot.w;
+      shot.y = (e.clientY - r.top - drag.dy) / r.height * 100;
+    }
+
+    handle.addEventListener("pointerdown", function (e) {
+      if (drag || e.button !== 0 || !e.isPrimary) return;
+      var r = handle.getBoundingClientRect();
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: r.left, top: r.top,
+               originalX: shot.x, originalY: shot.y,
+               grip: (e.clientX - r.left) / r.width, dy: e.clientY - r.top, moved: false };
+      handle.setPointerCapture(e.pointerId);
+    });
+    function moved(e) {
+      return drag.moved || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) >= 8;
+    }
+    handle.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id || !moved(e)) return;
+      drag.moved = true;
+      el.dataset.drag = "1";
+      if (el.parentElement === frame) {
+        followPointer(e, frame.getBoundingClientRect());
+        applyFanShot();
+        return;
+      }
+      /* 元の場所の高さは残し、画像と出所を一緒に指へ追従させる。 */
+      var left = Math.max(0, Math.min(document.documentElement.clientWidth - el.offsetWidth,
+                                     e.clientX - drag.grip * el.offsetWidth));
+      var top = Math.max(0, Math.min(window.innerHeight - el.offsetHeight, e.clientY - drag.dy));
+      alignFanCredit(left, el.offsetWidth, document.documentElement.clientWidth);
+      el.style.transform = "translate(" + (left - drag.left) + "px," + (top - drag.top) + "px)";
+    });
+    function finish(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dropped = moved(e);
+      el.style.transform = "";
+      delete el.dataset.drag;
+      if (e.type === "pointerup" && dropped) {
+        var r = frame.getBoundingClientRect();
+        shot.placed = !button.disabled && e.clientX >= r.left && e.clientX < r.right
+                   && e.clientY >= r.top && e.clientY < r.bottom;
+        if (shot.placed) followPointer(e, r);
+      } else {
+        shot.x = drag.originalX; shot.y = drag.originalY;
+      }
+      drag = null;
+      applyFanShot();
+      if (e.type === "pointerup" && !dropped && shotImgs.length > 1) {
+        shotIdx = (shotIdx + 1) % shotImgs.length;
+        paint();
+      }
+    }
+    handle.addEventListener("pointerup", finish);
+    handle.addEventListener("lostpointercapture", finish);
+    handle.addEventListener("pointercancel", finish);
+    $("shotSize").addEventListener("input", function (e) {
+      shot.w = Number(e.target.value); applyFanShot();
+    });
+    button.addEventListener("click", function () {
+      shot.placed = !shot.placed;
+      if (shot.placed) {
+        shot.x = 100 - shot.w - 2; shot.y = 2;
+      } else {
+        shot.w = Number($("shotSize").defaultValue);
+        $("shotSize").value = shot.w;
+      }
+      applyFanShot();
+    });
+  }
+
+  /* 絵は質感を持たない。ボタンを押した人だけの情報にならないよう、実物画像は自動で出す。 */
+  function renderFanShot(fan, color) {
+    var e = linkEntry(fan.id, color.id);
+    /* 色を変えたら候補も別物。**そのときだけ**先頭に戻す（毎回戻すと、選び直した画像が
+       ウェアの色を変えるたびに飛ぶ。商品画像タブで既に同じ判断をしている）。 */
+    var key = fan.id + "|" + color.id;
+    if (key !== shotKey) { shotKey = key; shotIdx = 0; }
+    shotImgs = (e && e.images) || [];
+    var im = shotImgs[shotIdx];
+    var box = $("fanShot");
+    /* 画像がない色は購入導線で既に案内している。測っていないことを書き足さない。 */
+    box.hidden = !im;
+    $("shotCtl").hidden = !im;
+    if (!im) return;
+    var href = im.item || e.url || "#";
+    var img = $("fanShotImg");
+    /* 表示は最大でもプレビュー幅の 70%。**元画像より大きく引き伸ばしても情報は増えない**ので
+       320px 相当を上限に取る。サイズ変更は規約上可（2-4-2 ⑥）。 */
+    img.src = shopImageUrl(im.url, 320);
+    img.alt = fan.displayName + " " + color.name + " の商品画像";
+    var cap = $("fanShotCap");
+    cap.textContent = "PR 販売店の画像：";
+    var a = document.createElement("a");
+    a.href = href; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = im.shop || "楽天市場の出品";
+    cap.appendChild(a);
+    /* 🆕 2026-08-13: **先頭の画像がセット販売の合成画像だったりする。**店ごとに1枚目が
+       何かは決まっていないので、こちらでは選べない。候補は最大6枚あるので**動かさずに
+       タップしたら次の画像**にする。ボタンを足さないのは、動かす対象の上にボタンを置くと
+       どちらの操作か曖昧になるため。**枚数が1枚のときは案内を出さない**（できない操作を書かない）。 */
+    var count = document.createElement("span");
+    count.className = "shotCount";
+    count.textContent = "（" + (shotIdx + 1) + "/" + shotImgs.length + "枚）";
+    img.title = count.title = shotImgs.length > 1 ? "画像をタップで次へ" : "";
+    cap.appendChild(count);
+    applyFanShot();
+  }
+
+  function renderShopStrip(imgs) {
+    var strip = $("shopImgs"); strip.textContent = "";
+    imgs.forEach(function (im, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(i === shopPick));
+      b.title = im.shop || "";
+      var t = document.createElement("img");
+      t.src = shopImageUrl(im.url, 128);
+      t.alt = "商品画像 " + (i + 1);
+      t.loading = "lazy";
+      b.appendChild(t);
+      b.onclick = function () { shopPick = i; setView("shop"); };
+      strip.appendChild(b);
+    });
+    var cur = imgs[shopPick];
+    $("shopCredit").textContent = "";
+    var lead = document.createTextNode("PR 画像: " + (cur.shop || "楽天市場の出品") + "（");
+    var a = document.createElement("a");
+    a.href = cur.item || "#"; a.target = "_blank"; a.rel = "noopener";
+    a.textContent = "商品ページ";
+    $("shopCredit").appendChild(lead);
+    $("shopCredit").appendChild(a);
+    $("shopCredit").appendChild(document.createTextNode(
+      "）／ファンの絵は当サイトが描いたもので、商品には含まれません"));
+  }
+
+  function initComposer() {
+    var box = $("canvasBox"), img = $("photoImg");
+
+    Array.prototype.forEach.call($("viewTabs").children, function (b) {
+      b.addEventListener("click", function () { setView(b.dataset.view); });
+    });
+
+    /* 画像の寸法は読み込みが終わるまで 0。**その時点で clamp すると常に 0 に丸められる。**
+       商品画像はネットワーク越しなので必ず後から確定する。 */
+    img.addEventListener("load", function () { clampPan(); applyComposer(); });
+
+    /* 枠の外を触っても解除する。ハンドラを canvasBox にしか付けていなかったので、
+       画像の外側（余白・見出し・他の操作系）をタップしても輪が残っていた。
+       番号ボタンと色ボタンは選択の操作そのものなので除外する。 */
+    document.addEventListener("pointerdown", function (e) {
+      if (compared || comp.sel < 0) return;
+      var t = e.target;
+      if (!t.closest) return;
+      if (t.closest("#bookmarks, #saveCombo, #expandPreview")) return;
+      if (t.closest("#canvasBox") || t.closest("#fanPick") || t.closest("#fanColorRow")) return;
+      if (t.closest("#fanShot") || t.closest("#shotCtl")) return;   /* 実物画像の操作で選択を解かない */
+      comp.sel = -1;
+      applyComposer();
+      renderComposerControls(fanById(state.fanId));
+    }, true);
+
+    $("photoInput").addEventListener("change", function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      /* FileReader のみ。fetch も FormData も使わない＝送信経路がコードに存在しない。 */
+      var fr = new FileReader();
+      fr.onload = function () {
+        userPhoto = fr.result;
+        currentPhotoId = null;
+        comp.zoom = 1; comp.px = 0; comp.py = 0;
+        $("photoZoom").value = 100;
+        $("photoClear").hidden = false;
+        setView("photo");      /* 読み込んだら見せる。切り替えを1手やらせない */
+        paint();               /* ファンの絵を流し込む */
+      };
+      fr.readAsDataURL(file);
+    });
+
+    $("photoClear").addEventListener("click", function () {
+      userPhoto = null;
+      currentPhotoId = null;
+      img.removeAttribute("src");
+      $("photoInput").value = "";      /* 同じファイルを選び直しても change が飛ぶようにする */
+      $("photoClear").hidden = true;
+      setView("svg");
+    });
+
+    $("fanSize").addEventListener("input", function (e) {
+      comp.size = Number(e.target.value); applyComposer();
+    });
+    $("photoZoom").addEventListener("input", function (e) {
+      comp.zoom = Number(e.target.value) / 100; clampPan(); applyComposer();
+    });
+
+    /* --- ドラッグ。Pointer Events 1本でマウスもタッチも扱う ---
+       touch-action:none を CSS で当てているので、指の動きがスクロールに取られない。 */
+    var drag = null;
+    box.addEventListener("pointerdown", function (e) {
+      var r = box.getBoundingClientRect();
+      var target = e.target.closest ? e.target.closest(".fanOverlay") : null;
+      /* 添字は id から取る。0/1 を決め打ちしていたので3基目以降が動かせなかった。 */
+      var idx = target ? Number(target.id.replace("fanOv", "")) : -1;
+      drag = {
+        el: target, w: r.width, h: r.height,
+        sx: e.clientX, sy: e.clientY,
+        ox: idx >= 0 ? comp.fans[idx].x : comp.px,
+        oy: idx >= 0 ? comp.fans[idx].y : comp.py,
+        idx: idx
+      };
+      /* 掴んだ基を「個別の色」の対象にする。掴む＝選ぶ、で操作を1つ減らす。
+         ファン以外（画像の地）を触ったら解除する。囲みが出たまま消せないと、
+         どれが対象なのか分からなくなる。 */
+      if (idx !== comp.sel) { comp.sel = idx; applyComposer(); paint(); }
+      if (target) target.setAttribute("data-drag", "1");
+      box.setPointerCapture(e.pointerId);
+    });
+    box.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var dx = (e.clientX - drag.sx) / drag.w * 100;
+      var dy = (e.clientY - drag.sy) / drag.h * 100;
+      if (drag.idx >= 0) {
+        var f = comp.fans[drag.idx];
+        f.x = Math.max(0, Math.min(100, drag.ox + dx));
+        f.y = Math.max(0, Math.min(100, drag.oy + dy));
+      } else {
+        /* 背景ドラッグ＝画像の平行移動。**指の移動量をそのまま px で渡す。**
+           以前は % 換算していたため、縦横で速さが違ううえ等倍では動かなかった。 */
+        comp.px = drag.ox + (e.clientX - drag.sx);
+        comp.py = drag.oy + (e.clientY - drag.sy);
+        clampPan();
+      }
+      applyComposer();
+    });
+    ["pointerup", "pointercancel"].forEach(function (t) {
+      box.addEventListener(t, function () {
+        if (drag && drag.el) drag.el.removeAttribute("data-drag");
+        drag = null;
+      });
+    });
+
+    setView("svg");
   }
 
   function sync() { paint(); }
 
-  $("copyLink").addEventListener("click", function () {
-    var done = function (ok) { $("copyState").textContent = ok ? "コピーしました" : location.href; };
-    if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { done(true); }, function () { done(false); });
-    else done(false);
-  });
 
-  /* 初期化 */
-  readURL();
-  if (!state.wearId) state.wearId = P.wears[0].id;
-  if (!state.wearColor) state.wearColor = colorsOf(wearById(state.wearId))[0].id;
-  if (!state.fanId) state.fanId = P.fans[1].id;
-  if (!state.fanColor) state.fanColor = fanById(state.fanId).colors[0].id;
-  if (!state.batteryId) state.batteryId = P.batteries[0].id;
-  paint();
+  /* ---- 入り口ののれん（2026-12-12）----
+     布の下半分（切れ目より下）は4枚。押すと右の2枚だけが奥へたわみ、裾が持ち上がって右へ流れる。
+     左の2枚は動かない。めくれ切ったら、のれんには寄らずに入り口ごと薄くなって消える。
+     t は 0〜1 の進み具合。原案 _work/noren_codex_right/（Codex 作）の曲げ方をそのまま使う。 */
+  var noren = null;
+  function norenEase(t, from, to) {
+    var x = Math.min(1, Math.max(0, (t - from) / (to - from)));
+    return x * x * (3 - 2 * x);
+  }
+  function norenBend(p, i, t) {
+    if (i < 2) t = 0;                       /* 右半分だけ開く */
+    var inner = i === 1 || i === 2;
+    var dir = i < 2 ? -1 : 1;
+    var local = t - (inner ? 0 : .14) - (dir > 0 ? .045 : 0);
+    var press = norenEase(local, 0, .22);
+    var part = norenEase(local, .10, .62);
+    var swing = Math.sin(Math.PI * norenEase(local, .42, .85));
+    /* 切れ止まりは一定の位置。中央寄りの耳ほど大きく持ち上がり、裾の幅が縮む */
+    var outerX = (dir < 0 ? i * 250 : (i + 1) * 250) - dir * (i === 0 || i === 3 ? 0 : 2);
+    var innerX = outerX - dir * (inner ? 246 : 248);
+    var root = 520;
+    function edge(u) {
+      var x = outerX + (innerX - outerX) * u;
+      var drift = inner ? 112 + 188 * u : 20 + 76 * u;
+      var lift = inner ? 35 + 140 * u : 9 + 22 * u;
+      return {
+        x: x, mid: x + dir * (drift * part * .64 + press * (inner ? 16 : 4)),
+        tip: x + dir * (drift * part + swing * (8 + 14 * u)),
+        y: 1000 - lift * part - (inner ? 42 : 16) * press + 14 * swing
+      };
+    }
+    var a = edge(0), b = edge(1);
+    var belly = 4 + part * (inner ? 38 : 20);
+    function down(e) { return "C" + e.x + " 610 " + e.mid + " " + (e.y - 128) + " " + e.tip + " " + e.y; }
+    function up(e) { return "C" + e.mid + " " + (e.y - 128) + " " + e.x + " 610 " + e.x + " " + root; }
+    function bottom(offset) {
+      return "Q" + (a.tip + b.tip) / 2 + " " + ((a.y + b.y) / 2 + belly - offset) + " " + a.tip + " " + (a.y - offset);
+    }
+    var outline = "M" + a.x + " " + root + "H" + b.x + " " + down(b) + " " + bottom(0) + " " + up(a) + "Z";
+    p.face.setAttribute("d", outline);
+    p.thread.setAttribute("d", outline);
+    p.hem.setAttribute("d", "M" + b.tip + " " + b.y + " " + bottom(0) + "l0 -13 Q" + (a.tip + b.tip) / 2 + " " +
+      ((a.y + b.y) / 2 + belly - 13) + " " + b.tip + " " + (b.y - 13) + "Z");
+    /* 斜めに張る谷と山。裾と同じ座標を使い、布の曲がりに陰影を沿わせる */
+    function fold(u, width) {
+      var e = edge(u), f = edge(u + width);
+      return "M" + b.x + " " + root + "Q" + e.mid + " " + (e.y - 140) + " " + e.tip + " " + e.y +
+        " L" + f.tip + " " + f.y + "Q" + f.mid + " " + (f.y - 140) + " " + b.x + " " + root + "Z";
+    }
+    p.shade.setAttribute("d", fold(.22, .31));
+    p.light.setAttribute("d", fold(.54, .19));
+    p.shade.style.opacity = .025 + .38 * press;
+    p.light.style.opacity = .012 + .14 * press;
+  }
+  function norenDraw(t) {
+    noren.panels.forEach(function (p, i) { norenBend(p, i, t); });
+    var push = norenEase(t, 0, .26);
+    noren.tension.setAttribute("d", "M500 520Q478 462 451 " + (520 - 245 * push) + "Q499 468 511 520Z");
+    noren.tension.style.opacity = .20 * push;
+    noren.dye.style.transform = "translateY(" + push * 2 + "%) scale(" + (1 - .018 * push) + "," + (1 - .035 * push) + ")";
+    /* のれんには寄らない。めくれ切ったら入り口ごと消える */
+    $("entry").style.opacity = 1 - norenEase(t, .72, 1);
+  }
+  function resetNoren() {
+    if (!noren) return;
+    cancelAnimationFrame(noren.frame);
+    noren.frame = 0; noren.running = false;
+    norenDraw(0);
+  }
+  function enterSimulator() {
+    $("entry").hidden = true;
+    resetNoren();
+  }
+  function initNoren() {
+    var tails = $("norenTails"), ns = tails.namespaceURI;
+    function path(fill) {
+      var p = document.createElementNS(ns, "path");
+      p.setAttribute("fill", fill);
+      tails.appendChild(p);
+      return p;
+    }
+    noren = {
+      tension: $("norenTension"), dye: document.querySelector(".noren .dye"), frame: 0, running: false,
+      panels: [0, 1, 2, 3].map(function () {
+        return { face: path("url(#norenIndigo)"), thread: path("url(#norenWeave)"),
+                 shade: path("#08132c"), light: path("#8eabd1"), hem: path("#101c3a") };
+      })
+    };
+    norenDraw(0);
+    $("entryStart").addEventListener("click", function () {
+      if (noren.running) return;
+      var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      /* 本体は入り口の下で先に描いておく（消えていく間に見えるように） */
+      document.documentElement.classList.remove("entry-on");
+      window.scrollTo(0, 0);
+      paint();
+      setView(viewMode);
+      if (still) { enterSimulator(); return; }
+      noren.running = true;
+      var began = performance.now();
+      function tick(now) {
+        var t = (now - began) / 1320;
+        if (t >= 1) { enterSimulator(); return; }
+        norenDraw(t);
+        noren.frame = requestAnimationFrame(tick);
+      }
+      noren.frame = requestAnimationFrame(tick);
+    });
+  }
+
+  function init() {
+    $("copyMemo").addEventListener("click", copyMemo);
+    $("copyLink").addEventListener("click", function () {
+      var done = function (ok) { $("copyState").textContent = ok ? "コピーしました" : location.href; };
+      if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { done(true); }, function () { done(false); });
+      else done(false);
+    });
+    readURL();
+    initComposer();
+    initFanShot();
+    initBookmarks();
+    /* 同じ型番・共通色の共有リンクは、フラグメントだけが変わることがある。 */
+    window.addEventListener("hashchange", function () {
+      if (compared) closeComparison();
+      readURL();
+      paint();
+    });
+    paint();
+    /* 入り口へ戻る。読み直さずにのれんを出し、URL も素のアドレスに戻す（戻った先の再読み込みでも入り口が出る） */
+    /* 戻る・進むでは URL を正として、入り口か本体かを決め直す（素のアドレスなら入り口） */
+    window.addEventListener("popstate", function () {
+      if (compared) closeComparison();
+      var bare = !location.search && !location.hash;
+      if (bare) {
+        resetNoren();
+        document.documentElement.classList.add("entry-on");
+        $("entry").hidden = false;
+      } else {
+        document.documentElement.classList.remove("entry-on");
+        $("entry").hidden = true;
+        readURL();
+        paint();
+        setView(viewMode);
+      }
+    });
+    /* 「ウェア」「ファン」「調整」: その箱まで移る。スマホでは上に貼り付いたプレビューの下に見出しが来る位置で止める */
+    Array.prototype.forEach.call(document.querySelectorAll(".jump"), function (btn) { btn.addEventListener("click", function () {
+      var sec = $(btn.dataset.jump), pv = document.querySelector(".preview");
+      var sticky = getComputedStyle(pv).position === "sticky" && window.innerWidth < 960;
+      var top = sec.getBoundingClientRect().top + window.scrollY - (sticky ? pv.offsetHeight : 0) - 12;
+      var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: Math.max(0, top), behavior: still ? "auto" : "smooth" });
+    }); });
+    /* ロゴ「カラくみ！」で入り口へ戻る。読み直さずにのれんを出し、URL も素のアドレスに戻す */
+    $("logoHome").addEventListener("click", function (e) {
+      e.preventDefault();
+      if (compared) closeComparison();
+      history.pushState(null, "", location.pathname);
+      resetNoren();
+      document.documentElement.classList.add("entry-on");
+      $("entry").hidden = false;
+      window.scrollTo(0, 0);
+    });
+    initNoren();
+  }
+  init();
 })();
 </script>
 </body>
