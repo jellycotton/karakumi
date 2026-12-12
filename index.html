@@ -375,7 +375,8 @@
   .canvasBox {
     /* プレビュー枠を svg と取り合うので、寸法の作法を揃える（M4 の 38svh 上限）。
        縦長の画像をそのまま置くと操作域が残らない。 */
-    max-width: 340px; max-height: 38svh; margin: 0 auto;
+    --canvas-max-height: 38svh;
+    max-width: 340px; max-height: var(--canvas-max-height); margin: 0 auto;
     position: relative; overflow: hidden;
     container-type: inline-size; min-height: calc(var(--tap) + 2px);
     border: 1px solid var(--line); border-radius: 10px;
@@ -388,6 +389,11 @@
   .canvasBox img {
     display: block; width: 100%; height: auto; transform-origin: 50% 50%;
     pointer-events: none; -webkit-user-drag: none; user-select: none;
+  }
+  /* 手持ち画像は枠の上下の線を除いた高さに収め、要素の寸法も表示寸法に合わせる。 */
+  .canvasBox:not(.shop) #photoImg {
+    width: min(100%, calc((var(--canvas-max-height) - 2px) * var(--photo-ratio, 1)));
+    margin: 0 auto;
   }
   /* 楽天の商品画像は、枠の高さに当たる場合も全体を収める（2026-12-12 ユーザー決定） */
   .canvasBox.shop { display: flex; flex-direction: column; touch-action: auto; }
@@ -539,7 +545,7 @@
     /* 画像の下の候補・出所・注意書き・タブ・選択中の行が入るよう、画像の枠は画面の高さから残りを引く。
        中の要素は縮ませない（高さが足りないと候補の列が潰れた） */
     .preview > * { flex-shrink: 0; }
-    .preview .canvasBox { max-height: calc(100vh - 330px); }
+    .preview .canvasBox { --canvas-max-height: calc(100vh - 330px); }
     section { margin-left: var(--pad); margin-right: 0; }
     footer { text-align: left; }
     .maker-credit { justify-content: flex-start; }
@@ -739,7 +745,7 @@
   <section>
     <h2>手持ちの画像を使う <small>外部へのデータ送信はありません</small></h2>
     <p class="privacy">
-      気になるウェアの画像（スクリーンショットでも可）を読み込んで、ファンの色との相性を試せます。<br>
+      気になるウェアの画像を読み込んで、ファンの色との相性を試せます。<br>
       <b>手持ち画像</b>で選んだ画像は<b>この端末の中だけ</b>で表示します。外部へのデータ送信はありません
       （お気に入りに入れなければ、ページを閉じると消えます）。
       <br>「☆ お気に入り」を押したときだけ、そのときの画像・配置・色が<b>この端末（ブラウザ）</b>に残ります。外部へは送信しません。
@@ -1003,7 +1009,7 @@
   }
   function restoreSlots(ids, shared) {
     comp.count = ids.length;
-    comp.sel = -1;
+    comp.sel = COMMON_FANS;
     comp.fans.forEach(function (f, i) {
       f.colorId = ids[i] && ids[i] !== shared ? ids[i] : null;
     });
@@ -1951,7 +1957,7 @@
     zoom: 1, px: 0, py: 0,        /* 画像の拡大率と平行移動（px は box 幅に対する %）*/
     size: 16,                     /* ファンの直径。box 幅に対する % */
     count: 2,
-    sel: -1,                      /* 「個別の色」の対象。-1 は未選択。画像側をタップで解除 */
+    sel: COMMON_FANS,              /* 「個別の色」の対象。-1 は未選択。画像側をタップで解除 */
     /* 初期配置は「2基＝腰の左右」「3・4基＝その上に1段」。どうせ動かすので目安でよい。
        colorId は null で共通色（上で選んだ色）に従う。 */
     fans: [{ x: 36, y: 70, colorId: null }, { x: 64, y: 70, colorId: null },
@@ -2326,13 +2332,16 @@
 
     /* 画像の寸法は読み込みが終わるまで 0。**その時点で clamp すると常に 0 に丸められる。**
        商品画像はネットワーク越しなので必ず後から確定する。 */
-    img.addEventListener("load", function () { clampPan(); applyComposer(); applyFanShot(); });
+    img.addEventListener("load", function () {
+      img.style.setProperty("--photo-ratio", img.naturalWidth / img.naturalHeight);
+      clampPan(); applyComposer(); applyFanShot();
+    });
 
     /* 枠の外を触っても解除する。ハンドラを canvasBox にしか付けていなかったので、
        画像の外側（余白・見出し・他の操作系）をタップしても輪が残っていた。
        番号ボタンと色ボタンは選択の操作そのものなので除外する。 */
     document.addEventListener("pointerdown", function (e) {
-      if (compared || comp.sel === -1) return;
+      if (compared || comp.sel < 0) return;
       var t = e.target;
       if (!t.closest) return;
       if (viewMode === "shop" || t.closest('[data-view="shop"]')) return;   /* 商品画像を見る間は手持ち画像の選択を保つ */
