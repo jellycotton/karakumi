@@ -147,57 +147,13 @@
     position: absolute; left: 100%; top: 0; z-index: 6; margin-left: 8px;
     display: flex; flex-direction: column; gap: 8px;
   }
-  /* 列の幅は 56px に固定（拡大中は「閉じる」の3文字になる。枠は列＋すき間のぶん 64px 空ける） */
+  /* 列の幅は 56px に固定（枠は列＋すき間のぶん 64px 空ける） */
   .side-tools .seg { width: 56px; padding: 0; white-space: nowrap; }
   .seg.star { font-size: 20px; background: var(--panel); }
   .seg.star[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
-  /* 拡大ボタン。保存と対になる右上に浮かせる（行にすると固定プレビューが太る） */
-  .seg.expand { background: var(--panel); font-size: 13px; }
-  /* 拡大表示。プレビューを画面いっぱいに広げる。中の要素はそのまま使うので、
-     ファンの位置・画像の操作・比較は通常表示と同じに動く（位置は枠に対する % で持っている） */
-  .preview.expanded {
-    position: fixed; inset: 0; z-index: 100; overflow-y: auto; overscroll-behavior: contain;
-    padding: var(--pad);
-  }
-  .preview.expanded #shotFrame, .preview.expanded .stage, .preview.expanded .swatch,
-  .preview.expanded .canvasBox, .preview.expanded .shopStrip { max-width: min(100%, 960px); }
-  .preview.expanded .swFill { height: calc(100svh - 230px); }
-  .preview.expanded .canvasBox { max-height: calc(100svh - 230px); }
-  /* スクロールバーの溝を最初から出しておく。入り口から本体に入った瞬間や、拡大表示の開け閉めで
-     スクロールバーが出入りして、画面の幅が変わる（中身が横にずれる）のを防ぐ。
-     scrollbar-gutter: stable はスクロールする中身が無いと場所を取らなかった（Chrome で実測）ので使わない。
-     拡大中もページの溝は残し、背面のスクロールは .preview.expanded の overscroll-behavior で止める */
   html { overflow-y: scroll; }
-  /* 拡大中の操作パネル。画像とファンの大きさをその場で変えられるよう、下の節の操作を移して出す */
-  .expandSide { display: none; }
-  .preview.expanded .expandSide {
-    display: block; margin-top: 12px; padding: 12px var(--pad);
-    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
-  }
-  .expandSide .composer { margin-top: 0; }
   .composer.off > :not(.adjust-off) { opacity: .4; }
   .adjust-off { margin: 0 0 8px; color: var(--ink); }
-  /* 狭い画面では、画像を画面の半分に抑えて、すぐ下に操作パネルを置く（スクロールせずに大きさを変えられる） */
-  @media (max-width: 759px) {
-    .preview.expanded { display: flex; flex-direction: column; }
-    .preview.expanded > * { order: 4; }
-    .preview.expanded > #shotFrame { order: 1; width: 100%; }
-    .preview.expanded > .shopStrip { order: 2; width: 100%; flex: none; }
-    .preview.expanded > .expandSide { order: 3; }
-    .preview.expanded .swFill { height: 50svh; }
-    .preview.expanded .canvasBox { max-height: 50svh; }
-  }
-  @media (min-width: 760px) {
-    .preview.expanded { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
-                        column-gap: 20px; align-content: start; }
-    .preview.expanded > * { grid-column: 1; }
-    /* グリッドの中で margin:auto を持つ子は中身の幅に縮む（画像枠が 2px になった）ので幅を明示する */
-    .preview.expanded > #shotFrame, .preview.expanded > .shopStrip { width: 100%; }
-    /* 横スクロールの列はグリッドの行で高さが潰れる（12px になった）。候補画像 56px＋余白を確保する */
-    .preview.expanded > .shopStrip { min-height: 68px; }
-    .preview.expanded > .expandSide { grid-column: 2; grid-row: 1 / span 20; align-self: start;
-                                      position: sticky; top: 0; margin-top: 0; }
-  }
 
   .chip[aria-pressed="true"] { border-color: var(--ink); }
   .chip[aria-pressed="true"]::after {
@@ -257,6 +213,7 @@
     border: 1px solid var(--line); border-radius: 999px;
     background: transparent; color: var(--ink); font-size: 14px; cursor: pointer;
   }
+  .seg:disabled { opacity: .4; cursor: default; }
   .seg[aria-pressed="true"] { background: var(--ink); color: var(--panel); border-color: var(--ink); }
 
   /* --- メーカーのタブ（ウェアの型番が社数ぶん増えるため） ---
@@ -348,27 +305,30 @@
     display: flex; flex-direction: column; gap: 3px;
   }
   #shotHome .fanShot { margin-top: 10px; }
-  #shotFrame { position: relative; max-width: 340px; margin: 0 auto; }
+  #shotFrame, #mountNote { position: relative; max-width: 340px; margin-inline: auto; }
+  #shotFrame { margin-block: 0; }
+  #mountNote { text-align: center; }
+  .photoPrompt {
+    display: grid; place-content: center; justify-items: center; gap: 8px;
+    aspect-ratio: 1; max-height: 38svh; width: 100%; padding: 4%; text-align: center;
+    border: 1px solid var(--line); border-radius: 10px; background: #0000000d;
+  }
+  .photoPrompt .src { margin: 0; }
   /* 狭い画面では右に余白が無いので、枠をボタンの列のぶん狭め、枠と列をひとまとまりで中央に置く（はみ出し防止） */
   @media (max-width: 959px) {
-    .preview:not(.expanded) > #shotFrame { max-width: min(340px, calc(100% - 64px)); left: -32px; }
+    .preview > #shotFrame, .preview > #mountNote { max-width: min(340px, calc(100% - 64px)); left: -32px; }
   }
-  /* 枠と右横のボタンの列をひとまとまりで中央に置く（枠を列の半分だけ左へずらす） */
-  .preview.expanded #shotFrame { max-width: min(calc(100% - 64px), 960px); left: -32px; }
   .comparing .side-tools { display: none; }
-  /* 拡大中は後ろの箱へ移っても見えない（調整の部品は横のパネルに出ている）ので、移動のボタンは出さない */
-  .preview.expanded .jump { display: none; }
-  /* 狭い画面では、画像が列（ボタン5つ＝252px）より低いと列が下の候補やタブに重なるので、枠を列の高さ以上にする */
+  /* 狭い画面では、画像が列（ボタン4つ）より低いと列が下の候補やタブに重なるので、枠を列の高さ以上にする */
   @media (max-width: 959px) {
-    .preview:not(.expanded) > #shotFrame { min-height: calc(var(--tap) * 5 + 8px * 4); }
+    .preview > #shotFrame { min-height: calc(var(--tap) * 4 + 8px * 3); }
   }
   #shotFrame > .fanShot { position: absolute; z-index: 7; max-height: 100%; }
   #shotFrame > .fanShot[data-credit="above"] { flex-direction: column-reverse; }
   .fanShot[data-drag="1"] { z-index: 11; }
-  .fanShot[data-drag="1"] .shotImg { cursor: grabbing; }
   .fanShot .shotImg {
     display: flex; min-height: var(--tap);
-    touch-action: none; cursor: grab; user-select: none;
+    touch-action: none; cursor: default; user-select: none;
     border: 1px solid var(--line);
     background: #fff;
     box-shadow: 0 1px 6px #0000001f;
@@ -381,7 +341,6 @@
      文字影ではなく**背景を敷く**。 */
   .fanShot figcaption {
     position: relative; align-self: flex-start;
-    display: flex; align-items: center; gap: .35em;
     font-size: 11px; line-height: 1.35; color: var(--muted);
     padding: 1px 4px; border-radius: 4px;
     background: var(--panel); overflow-wrap: anywhere;
@@ -390,9 +349,9 @@
   }
   /* 出所リンクは見た目が小さいままで良いが、**指で押せる高さ**が要る（M3）。
      見た目を変えずに当たり判定だけ広げる。 */
-  .fanShot .shotCount { flex: none; white-space: nowrap; }
+  .fanShot .shotCount { white-space: nowrap; }
   .fanShot figcaption a {
-    color: var(--muted); display: inline-flex; align-items: center;
+    color: var(--accent); display: inline-flex; align-items: center;
     min-height: var(--tap); min-width: var(--tap); max-width: 100%;
   }
   /* 実物画像の操作行（大きさ・位置戻し）。ファンの節の中に置く。 */
@@ -426,6 +385,13 @@
   .canvasBox img {
     display: block; width: 100%; height: auto; transform-origin: 50% 50%;
     pointer-events: none; -webkit-user-drag: none; user-select: none;
+  }
+  /* 楽天の商品画像は、枠の高さに当たる場合も全体を収める（2026-12-12 ユーザー決定） */
+  .canvasBox.shop { display: flex; flex-direction: column; touch-action: auto; }
+  /* 商品画像だけ右クリック・長押しで保存できるようにする（2026-12-12 ユーザー決定）。 */
+  .canvasBox.shop #photoImg {
+    min-height: 0; object-fit: contain; pointer-events: auto;
+    -webkit-user-select: auto; user-select: auto; -webkit-touch-callout: default;
   }
   .fanOverlay {
     position: absolute; transform: translate(-50%, -50%);
@@ -506,7 +472,7 @@
   .canvasBox { border-color: var(--line); border-radius: 16px; background: #ffffff08; }
   .selected { margin-top: 10px; font-size: clamp(14px, 3.8vw, 16px); }
   .selected b { letter-spacing: .02em; }
-  .seg.star, .seg.expand { background: #0c0e12cc; backdrop-filter: blur(6px); border-color: #ffffff24; }
+  .seg.star { background: #0c0e12cc; backdrop-filter: blur(6px); border-color: #ffffff24; }
 
   /* ボタン類 */
   .seg { border-color: var(--line); background: var(--panel2); color: var(--ink); transition: background .15s, border-color .15s; }
@@ -556,23 +522,22 @@
     .site-head .logo { margin: 0; width: min(100%, 420px); }
     .site-head .lead { justify-content: flex-start; }
     .site-head .lead::before { display: none; }
-    .preview:not(.expanded) {
+    .preview {
       grid-column: 2; grid-row: 1 / span 20;
       position: sticky; top: 0; height: 100vh; overflow-y: auto;
       display: flex; flex-direction: column; justify-content: center;
       background: transparent; border: 0; box-shadow: none;
     }
-    .preview:not(.expanded) #shotFrame, .preview:not(.expanded) .stage, .preview:not(.expanded) .swatch,
-    .preview:not(.expanded) .canvasBox, .preview:not(.expanded) .shopStrip { max-width: min(100%, 680px); }
+    .preview #shotFrame, .preview #mountNote, .preview .stage, .preview .swatch,
+    .preview .canvasBox, .preview .shopStrip { max-width: min(100%, 680px); }
     /* 縦並びの flex の中で margin:auto を持つ子は中身の幅に縮むので、幅を明示する */
-    .preview:not(.expanded) > #shotFrame, .preview:not(.expanded) > .shopStrip { width: 100%; }
-    .preview:not(.expanded) .swFill { height: min(62vh, 560px); }
+    .preview > #shotFrame, .preview > #mountNote, .preview > .shopStrip { width: 100%; }
+    .preview .swFill { height: min(62vh, 560px); }
     /* 画像の下の候補・出所・注意書き・タブ・選択中の行が入るよう、画像の枠は画面の高さから残りを引く。
        中の要素は縮ませない（高さが足りないと候補の列が潰れた） */
-    .preview:not(.expanded) > * { flex-shrink: 0; }
-    .preview:not(.expanded) .canvasBox { max-height: calc(100vh - 330px); }
+    .preview > * { flex-shrink: 0; }
+    .preview .canvasBox { max-height: calc(100vh - 330px); }
     section { margin-left: var(--pad); margin-right: 0; }
-    /* 保存と拡大は右上にまとめる（左上だと操作パネルとの境目に浮いて見える） */
     footer { text-align: left; }
     .maker-credit { justify-content: flex-start; }
   }
@@ -698,7 +663,7 @@
     <!-- 表示中の絵・画像だけを実物画像の配置範囲にする。タブや出所の行は枠の外。 -->
     <div id="shotFrame">
       <div class="stage" id="stageWrap">
-        <!-- ウェアの地色の上に、1基目から順にファンを並べる。 -->
+        <!-- 簡易プレビューはウェアの地色の上に、ファン欄の色で1基だけ描く。 -->
         <div class="swatch">
           <div class="swFill" id="swWearFill">
             <svg viewBox="0 0 200 200" class="swFan" id="swFan" aria-hidden="true"></svg>
@@ -712,6 +677,10 @@
 
       <!-- 手持ち画像はプレビューと**同じ枠を取り合う**。縦に並べると、どちらを見るときも
            もう片方が画面を食う（M2: 固定プレビューで 38svh を使い切っている）。切り替え式にする。 -->
+      <div class="photoPrompt" id="photoPrompt" hidden>
+        <p class="src">お手持ちのウェアの画像を読み込んで、ファンの色との相性を試せます。</p>
+        <button class="seg" type="button" id="choosePhoto">ウェアの画像を選ぶ</button>
+      </div>
       <div class="canvasBox" id="canvasBox" hidden>
         <img id="photoImg" alt="読み込んだウェアの画像" draggable="false">
         <div class="fanOverlay" id="fanOv0"></div>
@@ -719,19 +688,18 @@
         <div class="fanOverlay" id="fanOv2"></div>
         <div class="fanOverlay" id="fanOv3"></div>
       </div>
-      <!-- お気に入り（☆）と拡大は、画像の右横に縦に並べる（画像に重ねない。2026-12-12 ユーザー指示）。
+      <!-- お気に入り（☆）と移動ボタンは、画像の右横に縦に並べる（画像に重ねない。2026-12-12 ユーザー指示）。
            ⚠️ タブの列（#viewTabs）には入れない（setView が中の子の aria-pressed を書き換える） -->
       <div class="side-tools">
         <button class="seg star" type="button" id="saveCombo" aria-pressed="false" aria-label="お気に入り"
                 title="いまの表示をそのままお気に入りに残す（この端末にだけ残ります）">☆</button>
-        <button class="seg expand" type="button" id="expandPreview" aria-pressed="false">拡大</button>
         <!-- 各箱まで移る（2026-12-12 ユーザー指示）。並びはページの上からの箱の順 -->
+        <button class="seg jump" type="button" id="toAdjust" data-jump="adjustSec" title="画像の上のファンを調整する箱へ移動">調整</button>
         <button class="seg jump" type="button" data-jump="wearSec" title="ウェアの箱へ移動">ウェア</button>
         <button class="seg jump" type="button" data-jump="fanSec" title="ファンの箱へ移動">ファン</button>
-        <button class="seg jump" type="button" id="toAdjust" data-jump="adjustSec" title="画像の上のファンを調整する箱へ移動">調整</button>
       </div>
     </div>
-    <p class="src" id="photoEmpty" hidden>下の「ウェアの画像を選ぶ」から画像を読み込んでください</p>
+    <p class="src" id="photoEmpty" hidden>この色は商品画像が無いため色見本で表示中</p>
     <!-- 実物の商品画像。**画像は改変しない。**配信されたものをそのまま表示し、
          ファンは別要素として上に描く（画素を運ばないので「加工」に当たらない）。
          切り取りは禁止・サイズ変更は可（2-4-2 ⑥）。出所は必ず添える。 -->
@@ -740,19 +708,17 @@
     <!-- 候補は商品名から色を推定して集めているので、全色を並べた画像やセット品の画像が混ざる（2026-12-12 文言はユーザー決定） -->
     <p class="src" id="shopNote" hidden>※画像に他の色のウェアが写っている場合があります。</p>
     <!-- 画像上のファンの位置を実際の取り付け位置と誤解しないよう、プレビュー内に添える（2026-12-12 ユーザー決定） -->
-    <p class="src" id="mountNote" hidden>ファンの取り付け位置はウェアによって異なります。シミュレーションはあくまでも色同士の組み合わせを確認するものであり、その位置に取り付けられるという意味ではありません。</p>
+    <p class="src" id="mountNote" hidden>ファンの取り付け位置はウェアによって異なります。<br>シミュレーションはあくまでも色同士の組み合わせを確認するものであり、その位置に取り付けられるという意味ではありません。</p>
 
     <div class="segs" id="viewTabs" role="group" aria-label="表示の切り替え" style="margin-top:8px">
-      <button class="seg" type="button" data-view="svg" aria-pressed="true">簡易プレビュー</button>
-      <button class="seg" type="button" data-view="shop" aria-pressed="false">商品画像</button>
       <button class="seg" type="button" data-view="photo" aria-pressed="false">手持ち画像</button>
+      <button class="seg" type="button" data-view="shop" aria-pressed="false">商品画像</button>
+      <button class="seg" type="button" data-view="svg" aria-pressed="true">簡易プレビュー</button>
     </div>
 
     <!-- 2-0 の 2-2 への波及: 色名はチップ内に詰めず、この1行に出す -->
     <div class="selected" id="selected"></div>
     <p class="pattern-note" id="favStatus" role="status"></p>
-    <aside class="expandSide" id="expandSide" aria-label="大きさの調整">
-    </aside>
     <p class="pattern-note" id="wearColorNote" hidden>このウェアはメーカーが色名を公表していないため、公式の色記号で表示しています。</p>
     <div class="segs compareBar" id="compareBar" role="group" aria-label="比較する案" hidden>
       <button class="seg" type="button" id="showSaved">お気に入り</button>
@@ -764,9 +730,47 @@
 
   <!-- ===== 操作系 ===== -->
 
+  <!-- 手持ちのウェア画像に、選んでいるファンを置いてみる（計画書 2-1-3 ソース3）。
+       ここで置くファンは自作の絵。商品画像の切り取りは楽天の規約で禁止（2-4-2 ⑥）で、
+       だからこそ 2-1-4 で「描く」に着地している。画像はユーザーの持ち物なので権利の重心が軽い。 -->
+  <section>
+    <h2>手持ちの画像を使う <small>外部へのデータ送信はありません</small></h2>
+    <p class="privacy">
+      お手持ちのウェアの画像を読み込んで、ファンの色との相性を試せます。<br>
+      <b>手持ち画像</b>で選んだ画像は<b>この端末の中だけ</b>で表示します。外部へのデータ送信はありません
+      （お気に入りに入れなければ、ページを閉じると消えます）。
+      <br>「☆ お気に入り」を押したときだけ、そのときの画像・配置・色が<b>この端末（ブラウザ）</b>に残ります。外部へは送信しません。
+    </p>
+    <div class="filerow">
+      <label class="seg photoPicker">ウェアの画像を選ぶ<input id="photoInput" type="file" accept="image/*"></label>
+      <button class="seg" id="photoClear" type="button" hidden>画像を消す</button>
+    </div>
+  </section>
+
+  <!-- 画像の上のファンの調整（2026-12-12 ユーザー指示で「手持ちの画像を使う」から分けた）。
+       箱は常に表示する。手持ち画像を表示しているときだけ調整できる（2026-12-12 ユーザー決定）。
+       置き場所は、部品がもともとあった「手持ちの画像を使う」の箱のすぐ後ろ（同日ユーザー指示） -->
+  <section id="adjustSec">
+    <h2>画像の上のファンを調整</h2>
+    <div class="composer off" id="composer" inert>
+      <p class="src adjust-off" id="adjustOff">手持ち画像を読み込むと使えます。</p>
+      <!-- 必要な数は撮り方と機種で変わる。サイドファンのウェアを横から撮れば1個、
+           背中に4基付く機種なら4個。**2個固定だと画像に合わせられない。** -->
+      <div class="ctl"><span>ファンの数</span><div class="segs" id="fanCount" role="group" aria-label="ファンの数"></div></div>
+      <label class="ctl"><span>ファンの大きさ</span><input type="range" id="fanSize" min="6" max="45" step="1" value="16"></label>
+      <label class="ctl"><span>画像の大きさ</span><input type="range" id="photoZoom" min="100" max="300" step="5" value="100"></label>
+      <!-- 基本は上で選んだ色を全部に流す。1基だけ変えたいときのために個別指定を置く。 -->
+      <div class="ctl"><span>個別の色</span><div class="segs" id="fanPick" role="group" aria-label="色を変えるファン"></div></div>
+      <div class="segs" id="fanColorRow" role="group" aria-label="選んだ対象のファンの色"></div>
+      <p class="src">
+        ファンをドラッグして位置を合わせてください。画像は背景をドラッグで動かせます。マウスのホイール（スマホは2本指）で画像を拡大縮小できます。
+        ファンの色は「ファン」の欄で選んでいるものが反映されます。「個別の色」では番号を押すと1基ずつ、「共通」を押すと全部まとめて色を変えられます。
+      </p>
+    </div>
+  </section>
+
   <!-- 保存した組み合わせ。**核は組み合わせを楽しむこと**（2026-08-13 ユーザー判断）なので、
-       気に入った組を手元に貯めて往復できるようにする。プレビューの直下に置くのは、
-       戻る先としてすぐ届く必要があるため。
+       気に入った組を手元に貯めて往復できるようにする。手持ち・調整の箱の後ろに置く（2026-12-12 ユーザー決定）。
        ⚠️ 保存先は localStorage。**端末から出ない**（手持ち画像と同じ扱い）。 -->
   <section id="bookmarks" hidden>
     <h2>お気に入りの組み合わせ <small>押したときの表示がそのまま、この端末にだけ残ります</small></h2>
@@ -791,11 +795,13 @@
     <p class="src saleLegend"><span class="saleMark" aria-hidden="true"></span> 販売終了</p>
     <div id="shotHome">
       <figure class="fanShot" id="fanShot" hidden>
-        <!-- 掴んで動かすたびに商品ページへ飛ばないよう、リンクは出所側に置く。 -->
+        <!-- 画像はドラッグで配置し、商品ページは出所のリンクから開く。 -->
         <div class="shotImg"><img id="fanShotImg" alt="" loading="lazy" draggable="false"></div>
-        <figcaption id="fanShotCap"></figcaption>
+        <figcaption id="fanShotCap">PR 販売店の画像： <span id="fanShotStore"></span>（<a id="fanShotLink" target="_blank" rel="noopener">商品ページ</a>） <span class="shotCount" id="fanShotCount"></span></figcaption>
       </figure>
     </div>
+    <!-- 実物画像をプレビューに置いても、候補はファン欄で選ぶ（2026-12-12 ユーザー決定） -->
+    <div class="shopStrip" id="fanShotStrip" role="group" aria-label="ファンの商品画像の候補" hidden></div>
     <div class="shotCtl" id="shotCtl" hidden>
       <label for="shotSize">実物画像の大きさ</label>
       <input type="range" id="shotSize" min="12" max="70" step="1" value="24"
@@ -803,46 +809,6 @@
       <button class="seg" type="button" id="shotReset" aria-controls="fanShot">プレビューに置く</button>
     </div>
     <a class="fanListLink" id="fanListLink" href="./fan-colors/#year">ファンの色一覧で年式による違いを見る</a>
-  </section>
-
-  <!-- 手持ちのウェア画像に、選んでいるファンを置いてみる（計画書 2-1-3 ソース3）。
-       ここで置くファンは自作の絵。商品画像の切り取りは楽天の規約で禁止（2-4-2 ⑥）で、
-       だからこそ 2-1-4 で「描く」に着地している。画像はユーザーの持ち物なので権利の重心が軽い。 -->
-  <section>
-    <h2>手持ちの画像を使う <small>外部へのデータ送信はありません</small></h2>
-    <p class="privacy">
-      <b>商品画像</b>では、画像がある色は楽天市場の出品画像をそのまま表示し、画像がない色は色見本で表示します。<br>
-      <b>手持ち画像</b>で選んだ画像は<b>この端末の中だけ</b>で表示します。外部へのデータ送信はありません
-      （お気に入りに入れなければ、ページを閉じると消えます）。
-      <br>「☆ お気に入り」を押したときだけ、そのときの画像・配置・色が<b>この端末（ブラウザ）</b>に残ります。外部へは送信しません。
-    </p>
-    <div class="filerow">
-      <label class="seg photoPicker">ウェアの画像を選ぶ<input id="photoInput" type="file" accept="image/*"></label>
-      <button class="seg" id="photoClear" type="button" hidden>画像を消す</button>
-    </div>
-  </section>
-
-  <!-- 画像の上のファンの調整（2026-12-12 ユーザー指示で「手持ちの画像を使う」から分けた）。
-       商品画像でも手持ち画像でも使う。箱は常に出しておき（表示の切り替えで場所が変わらないように）、
-       簡易プレビューのときは中を薄くして押せなくする（2026-12-12 ユーザー決定 A）。
-       置き場所は、部品がもともとあった「手持ちの画像を使う」の箱のすぐ後ろ（同日ユーザー指示） -->
-  <section id="adjustSec">
-    <h2>画像の上のファンを調整</h2>
-    <div class="composer off" id="composer" inert>
-      <p class="src adjust-off" id="adjustOff">商品画像か手持ち画像に切り替えると使えます。</p>
-      <!-- 必要な数は撮り方と機種で変わる。サイドファンのウェアを横から撮れば1個、
-           背中に4基付く機種なら4個。**2個固定だと画像に合わせられない。** -->
-      <div class="ctl"><span>ファンの数</span><div class="segs" id="fanCount" role="group" aria-label="ファンの数"></div></div>
-      <label class="ctl"><span>ファンの大きさ</span><input type="range" id="fanSize" min="6" max="45" step="1" value="16"></label>
-      <label class="ctl"><span>画像の大きさ</span><input type="range" id="photoZoom" min="100" max="300" step="5" value="100"></label>
-      <!-- 基本は上で選んだ色を全部に流す。1基だけ変えたいときのために個別指定を置く。 -->
-      <div class="ctl"><span>個別の色</span><div class="segs" id="fanPick" role="group" aria-label="色を変えるファン"></div></div>
-      <div class="segs" id="fanColorRow" role="group" aria-label="そのファンの色"></div>
-      <p class="src">
-        ファンをドラッグして位置を合わせてください。画像は背景をドラッグで動かせます。
-        ファンの色は「ファン」の欄で選んでいるものが反映されます（「個別の色」で1基ずつ変えられます）。
-      </p>
-    </div>
   </section>
 
   <section>
@@ -1050,8 +1016,6 @@
      色に加えて、表示の種類・何枚目の画像か・ファンの位置と大きさ・画像の拡大と位置・
      実物画像の配置を snap に持つ。手持ち画像も残す（画像は別キーに縮小して置く）。 */
   var PHOTO_KEY = "kuchofuku.photo.";
-  /* お気に入りを呼び出した直後の1回だけ、画像が替わっても位置を中央に戻さない（記録した位置を保つ） */
-  var keepPanOnce = false;
   var currentPhotoId = null;     /* 表示中の手持ち画像が、どのお気に入りの画像か（新しく選んだ画像は null） */
   function currentSnap() {
     return {
@@ -1077,7 +1041,7 @@
     var wc = findById(colorsOf(wear), c.wc);
     var fc = findById(fan.colors, c.fc);
     if (!wc || !fc || (c.fans !== undefined && !validSlots(c.fans, fan))) return null;
-    return { wear: wear, wc: wc, fan: fan,
+    return { wear: wear, wc: wc, fan: fan, fc: fc,
       colors: slotColors(c).map(function (id) { return findById(fan.colors, id); }) };
   }
   function loadBookmarks() {
@@ -1197,7 +1161,6 @@
       /* 画像を残せなかった記録（容量不足）。別の画像を当てはめない */
       userPhoto = null; currentPhotoId = null; $("photoClear").hidden = true;
     }
-    keepPanOnce = true;
   }
   /* 手持ち画像を縮めて残す。そのままの dataURL は数MBあり、ブラウザの容量（数MB）を超える。 */
   function storePhoto(id, dataURL, done) {
@@ -1249,60 +1212,6 @@
       setView(viewMode);
       $("comboChips").children[index].querySelector(".seg").focus();
     };
-    /* プレビューの拡大表示。Esc でも閉じる。広げたあとは枠の寸法が変わるので、
-       画像とファンの配置を測り直す。 */
-    /* 画像は枠を横に広げると縦がはみ出して切れる。拡大中は画像の縦横比から枠の幅を決め、
-       画像全体が画面に収まるようにする（ファンの位置は枠に対する % なので崩れない）。 */
-    function fitExpanded() {
-      var on = document.querySelector(".preview").classList.contains("expanded");
-      var img = $("photoImg"), width = "";
-      if (on && !$("canvasBox").hidden && img.naturalWidth) {
-        /* 狭い画面は下に操作パネルを置くので、画像は画面の半分まで（CSS の 50svh と揃える） */
-        var maxH = window.innerWidth < 760 ? window.innerHeight * 0.5 : window.innerHeight - 230;
-        /* 右横のボタンの列（56px＋すき間 8px）が枠の外に出るので、そのぶん枠を狭める */
-        var room = $("shotFrame").parentElement.clientWidth - 64;
-        width = Math.max(160, Math.min(960, room, maxH * img.naturalWidth / img.naturalHeight)) + "px";
-      }
-      $("canvasBox").style.maxWidth = width;
-      $("shotFrame").style.maxWidth = width;
-      if (!$("canvasBox").hidden) { clampPan(); applyComposer(); }
-      applyFanShot();
-    }
-    /* 拡大中は下の節にある操作（ファンの数・大きさ・画像の大きさ・個別の色・実物画像の大きさ）を
-       横のパネルへ移す。要素ごと移すのでイベントも値もそのまま。閉じたら目印の位置へ戻す。 */
-    var sideParts = ["composer", "shotCtl"].map(function (id) {
-      var el = $(id), mark = document.createComment(id);
-      el.parentNode.insertBefore(mark, el);
-      return { el: el, mark: mark };
-    });
-    function moveSideParts(on) {
-      sideParts.forEach(function (part) {
-        if (on) $("expandSide").appendChild(part.el);
-        else part.mark.parentNode.insertBefore(part.el, part.mark.nextSibling);
-      });
-    }
-    /* 拡大の前の位置を覚えておき、閉じたら戻す。スマホでは上に貼り付いていたプレビューが重ね表示になり、
-       中身が詰まった分だけブラウザがスクロール位置を動かす（0 に戻っていた） */
-    var scrollBeforeExpand = 0;
-    function setExpanded(on) {
-      if (on) scrollBeforeExpand = window.scrollY;
-      moveSideParts(on);
-      document.querySelector(".preview").classList.toggle("expanded", on);
-      if (!on) window.scrollTo(0, scrollBeforeExpand);
-      $("expandPreview").setAttribute("aria-pressed", String(on));
-      $("expandPreview").textContent = on ? "閉じる" : "拡大";
-      fitExpanded();
-    }
-    $("photoImg").addEventListener("load", fitExpanded);
-    window.addEventListener("resize", function () {
-      if (document.querySelector(".preview.expanded")) fitExpanded();
-    });
-    $("expandPreview").addEventListener("click", function () {
-      setExpanded(!document.querySelector(".preview").classList.contains("expanded"));
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && document.querySelector(".preview.expanded")) setExpanded(false);
-    });
     $("saveCombo").addEventListener("click", function () {
       var cur = currentState(), key = stateKey(cur);
       var at = -1;
@@ -1754,19 +1663,13 @@
   }
 
   function renderPreview(c, parts) {
-    var wc = parts.wc, wear = parts.wear, colors = parts.colors;
+    var simple = viewMode === "svg";
+    var wc = parts.wc, wear = parts.wear, colors = simple ? [parts.fc] : parts.colors;
     /* --- 色の表示。**ウェアの絵は描かない**（2026-08-12）---
        柄は再現しない。実物の柄の形をこちらが作った図で埋めると、偽の HEX を出すのと
        同じ理由で 2-2 の免責を破る。**面積が最大の色をベースカラーとして出し、
        柄であることを文字で言う。**形は商品画像タブが担う。 */
     var wearBase = baseColor(wc);
-    var wearNote = "";
-    if (wc.pattern) {
-      wearNote = "柄物です。ここではベースカラーだけを表示しています（柄は再現できません）";
-    } else if (wc.note) {
-      /* 色ごとの但し書き（黒つぶれ・配色切替・柄を確認できていない等）。柄の注記と同じ欄に出す */
-      wearNote = wc.note;
-    }
     $("swWearFill").style.background = wearBase || "#d8dbdf";
     $("swWearFill").setAttribute("data-na", wearBase ? "0" : "1");
     /* 配色切替がある色は、その色も面に出す。無地の切替は柄より優先する（実物がそう）。 */
@@ -1775,7 +1678,7 @@
       ? ({ back: "背中ファン", side: "サイドファン", highback: "ハイバック" }[wear.fanMount])
       : "";
 
-    /* 番号順に並べる。画像の上で動かした座標は使わない。 */
+    /* 簡易プレビューは共通色の1基。商品画像がないときの代替表示は各基の配色を使う。 */
     var sw = $("swFan");
     sw.setAttribute("viewBox", "0 0 " + (200 * colors.length) + " 200");
     sw.innerHTML = colors.map(function (color, i) {
@@ -1793,7 +1696,7 @@
       var slots = [];
       colors.forEach(function (item, i) { if (item === color) slots.push(i + 1); });
       rows.push([unique.length === 1 ? "ファン" : slots.join("・") + "基目", color,
-                 unique.length === 1 ? colors.length + "基" : "", parts.fan]);
+                 !simple && unique.length === 1 ? colors.length + "基" : "", parts.fan]);
     });
     if (compared) {
       var title = document.createElement("b");
@@ -1823,12 +1726,21 @@
       $("selected").appendChild(battery);
     }
 
+  }
+
+  function renderPatternNote(parts, showWearSwatch) {
+    /* ウェアの色見本には柄・色の但し書きを優先する。ファンの柄は簡易プレビューと手持ち画像の重ね描きで案内する。 */
+    var wc = parts.wc;
+    var pn = "";
+    if (showWearSwatch) {
+      pn = wc.pattern ? "柄物です。ここではベースカラーだけを表示しています（柄は再現できません）" : wc.note || "";
+    }
+    if (!pn && (viewMode === "svg" || (viewMode === "photo" && userPhoto))) {
+      var colors = viewMode === "svg" ? [parts.fc] : parts.colors;
+      var patterned = colors.find(function (color) { return color.pattern && color.patternNote; });
+      if (patterned) pn = patterned.patternNote;
+    }
     var note = $("patternNote");
-    /* 柄の注記。**もう形を描いていないので「柄の形はイメージです」は成り立たない。**
-       データ側の patternNote は商品画像タブ用に残し、簡易プレビューでは
-       「再現できない」ことを言う。 */
-    var patterned = colors.find(function (color) { return color.pattern && color.patternNote; });
-    var pn = wearNote || (patterned && patterned.patternNote) || "";
     if (pn) { note.hidden = false; note.textContent = pn; }
     else { note.hidden = true; note.textContent = ""; }
   }
@@ -1858,9 +1770,11 @@
     var key = state.wearId + "|" + state.wearColor;
     if (key !== shopKey) { shopKey = key; shopPick = 0; }
     if (viewMode === "shop") setView("shop");
-    /* **選択の輪を書いているのは applyComposer だけ。**paint() から呼んでいなかったため、
-       選び直しても解除しても輪が更新されなかった（画像タブでは setView も走らない）。 */
-    else if (!$("canvasBox").hidden) applyComposer();
+    /* 手持ち画像の輪も現在の選択に合わせる。 */
+    else {
+      renderPatternNote(parts, viewMode === "svg");
+      if (!$("canvasBox").hidden) applyComposer();
+    }
 
     /* 出典の URL をむき出しで並べない。ドメインだけを見せてリンクにする */
     var srcBox = $("wearName"); srcBox.textContent = "";
@@ -2029,6 +1943,7 @@
      - **サーバーへ送らない。**FileReader で読んで DOM に載せるだけ。保存もしない
      位置と大きさは box に対する % で持つ。px で持つと画面幅が変わった瞬間にズレる（M4 と同じ理屈）。 */
   var COMP_MAX = 4;             /* 背中4基の機種があるので上限は4 */
+  var COMMON_FANS = -2;         /* 「共通」を選択中 */
   var comp = {
     zoom: 1, px: 0, py: 0,        /* 画像の拡大率と平行移動（px は box 幅に対する %）*/
     size: 16,                     /* ファンの直径。box 幅に対する % */
@@ -2043,10 +1958,12 @@
   function applyComposer() {
     refreshStar();
     var img = $("photoImg");
-    img.style.transform = "translate(" + comp.px + "px," + comp.py + "px) scale(" + comp.zoom + ")";
+    /* 楽天の商品画像にファンを重ねず、手持ち画像の位置・倍率も適用しない（2026-12-12 ユーザー決定） */
+    var photo = viewMode === "photo";
+    img.style.transform = photo ? "translate(" + comp.px + "px," + comp.py + "px) scale(" + comp.zoom + ")" : "";
     comp.fans.forEach(function (f, i) {
       var ov = $("fanOv" + i);
-      ov.hidden = i >= comp.count;
+      ov.hidden = !photo || i >= comp.count;
       ov.style.left = "clamp(calc(var(--tap) / 2), " + f.x + "%, calc(100% - var(--tap) / 2))";
       ov.style.top = "clamp(calc(var(--tap) / 2), " + f.y + "%, calc(100% - var(--tap) / 2))";
       ov.style.setProperty("--fan-size", comp.size + "cqw");
@@ -2088,22 +2005,38 @@
       })(i);
     }
 
-    var row = $("fanColorRow"); row.textContent = "";
     var cur = comp.fans[comp.sel];
-    if (!cur) {
+    var color = (cur && cur.colorId) || state.fanColor;
+    var common = document.createElement("button");
+    common.type = "button"; common.className = "seg"; common.textContent = "共通";
+    common.setAttribute("aria-pressed", String(comp.sel === COMMON_FANS));
+    common.onclick = function () {
+      state.fanColor = color;
+      comp.fans.forEach(function (f) { f.colorId = null; });
+      comp.sel = COMMON_FANS;
+      paint();
+    };
+    pick.appendChild(common);
+
+    var row = $("fanColorRow"); row.textContent = "";
+    if (comp.sel === -1) {
       /* 未選択。**存在しない対象に色を割り当てられる状態を作らない。** */
       var hint = document.createElement("span");
       hint.className = "src";
-      hint.textContent = "画像の上のファンか上の番号をタップすると、その1基だけ色を変えられます";
+      hint.textContent = "番号を押すとその1基だけ、「共通」を押すと全部のファンの色を変えられます";
       row.appendChild(hint);
       return;
     }
-    [{ id: null, name: "共通" }].concat(fan.colors).forEach(function (c) {
+    fan.colors.forEach(function (c) {
       var b = document.createElement("button");
       b.type = "button"; b.className = "seg";
-      b.textContent = c.name + saleSuffix(fan, c.id === null ? colorById(fan.colors, state.fanColor) : c);
-      b.setAttribute("aria-pressed", String((cur.colorId || null) === (c.id || null)));
-      b.onclick = function () { cur.colorId = c.id || null; paint(); };
+      b.textContent = c.name + saleSuffix(fan, c);
+      b.setAttribute("aria-pressed", String(color === c.id));
+      b.onclick = function () {
+        if (cur) cur.colorId = c.id;
+        else state.fanColor = c.id;
+        paint();
+      };
       row.appendChild(b);
     });
   }
@@ -2114,6 +2047,7 @@
      単位も % から px に変える。% だと横は画像幅・縦は画像高さが基準になり、
      同じ指の移動量でも縦横で速さが変わっていた。 */
   function clampPan() {
+    if (viewMode !== "photo") return;   /* 商品画像の寸法で手持ち画像の位置を丸めない */
     var box = $("canvasBox"), img = $("photoImg");
     var lx = Math.max(0, (img.offsetWidth * comp.zoom - box.clientWidth) / 2);
     var ly = Math.max(0, (img.offsetHeight * comp.zoom - box.clientHeight) / 2);
@@ -2123,7 +2057,15 @@
 
   /* プレビュー枠は1つしかない。svg と画像のどちらを出すかを1箇所で決める。
      画像が未読込のときに「手持ち画像」へ行けると空の枠が出るだけなので、案内を出す。 */
-  var viewMode = "svg";
+  var viewStorageKey = "karakumi.viewMode";
+  var viewMode = "photo";
+  if (location.search || location.hash) {
+    viewMode = "svg";
+    try {
+      var savedView = sessionStorage.getItem(viewStorageKey);
+      if (savedView === "photo" || savedView === "shop" || savedView === "svg") viewMode = savedView;
+    } catch (e) { /* 記録を読めないときは共有 URL の初期表示を使う */ }
+  }
   var userPhoto = null;         /* 手持ち画像の dataURL。商品画像と枠を共有するので別に持つ */
   var shopPick = 0;             /* 商品画像の候補のうち何枚目か */
   var shopKey = null;           /* その候補がどのウェア色のものか */
@@ -2138,7 +2080,11 @@
   }
 
   function setView(mode) {
+    var changed = viewMode !== mode;
     viewMode = mode;
+    try { sessionStorage.setItem(viewStorageKey, mode); } catch (e) { /* 保存できなくても表示は切り替える */ }
+    var combo = currentCombo(), parts = comboParts(combo);
+    if (changed) renderPreview(combo, parts);
     var imgs = shopImagesFor();
     var hasPhoto = !!userPhoto;
     var hasShop = imgs.length > 0;
@@ -2146,29 +2092,25 @@
 
     var showSwatch = mode === "shop" && !hasShop;
     $("stageWrap").hidden = mode !== "svg" && !showSwatch;
+    renderPatternNote(parts, !$("stageWrap").hidden);
     $("canvasBox").hidden = !showBox;
-    $("photoEmpty").hidden = !(mode === "photo" && !hasPhoto) && !showSwatch;
-    if (showSwatch) {
-      $("photoEmpty").textContent = "この色は商品画像が無いため色見本で表示中";
-    } else if (mode === "photo" && !hasPhoto) {
-      $("photoEmpty").textContent = "下の「ウェアの画像を選ぶ」から画像を読み込んでください";
-    }
+    $("canvasBox").classList.toggle("shop", mode === "shop" && hasShop);
+    $("photoPrompt").hidden = mode !== "photo" || hasPhoto;
+    $("photoEmpty").hidden = !showSwatch;
     $("shopImgs").hidden = mode !== "shop" || !hasShop;
     $("shopCredit").hidden = mode !== "shop" || !hasShop;
     $("shopNote").hidden = mode !== "shop" || !hasShop;
-    $("mountNote").hidden = mode !== "shop" && mode !== "photo";
-    /* 調整の部品は常に出し、画像を表示していないときは薄くして押せなくする */
-    $("composer").classList.toggle("off", !showBox);
-    $("composer").inert = !showBox;
-    $("adjustOff").style.visibility = showBox ? "hidden" : "";   /* 場所は空けたまま（下の箱がずれない） */
+    $("mountNote").hidden = mode !== "photo";
+    /* 手持ち画像を表示しているときだけ調整の箱を使える。 */
+    var canAdjust = mode === "photo" && hasPhoto;
+    $("composer").classList.toggle("off", !canAdjust);
+    $("composer").inert = !canAdjust;
+    $("adjustOff").style.visibility = canAdjust ? "hidden" : "";   /* 場所は空けたまま（下の箱がずれない） */
 
     if (showBox) {
       if (shopPick >= imgs.length) shopPick = 0;
       var next = (mode === "photo") ? userPhoto : shopImageUrl(imgs[shopPick].url, 600);
-      /* 別の画像に変わったら位置を戻す。前の画像でずらした量を持ち越すと、
-         次の画像がいきなり見切れた状態で出る。 */
-      if ($("photoImg").getAttribute("src") !== next && !keepPanOnce) { comp.px = 0; comp.py = 0; }
-      keepPanOnce = false;
+      /* 手持ち画像の位置は新規読み込み時に戻す。表示の切り替えでは保持する */
       $("photoImg").src = next;
       if (mode === "shop") renderShopStrip(imgs);
     }
@@ -2193,16 +2135,18 @@
     refreshStar();
     var el = $("fanShot"), frame = $("shotFrame"), cap = $("fanShotCap"), button = $("shotReset");
     el.style.width = shot.w + "%";
-    if (el.hidden) return;
+    /* 楽天の画像同士を重ねない。商品画像では配置の記録を保ったままファン欄に戻す（2026-12-12 ユーザー決定） */
+    var shop = viewMode === "shop";
+    if (el.hidden && !shop) return;
     /* 未読込・横長の画像など、出所とドラッグ面を両方置けない間はファン欄で見せる。 */
     var bounds = frame.getBoundingClientRect(), credit = cap.getBoundingClientRect();
     var creditSpace = credit.height + parseFloat(getComputedStyle(el).rowGap);
     var minHeight = parseFloat(getComputedStyle(el.firstElementChild).minHeight) + creditSpace;
     var fits = bounds.height >= minHeight && bounds.width >= credit.width;
-    var parent = shot.placed && fits ? frame : $("shotHome");
+    var parent = !shop && shot.placed && fits ? frame : $("shotHome");
     if (el.parentElement !== parent) parent.appendChild(el);
-    button.disabled = !fits && !shot.placed;
-    button.textContent = shot.placed ? "位置を戻す" : "プレビューに置く";
+    button.disabled = shop || (!fits && !shot.placed);
+    button.textContent = !shop && shot.placed ? "位置を戻す" : "プレビューに置く";
     if (parent !== frame) {
       el.style.left = el.style.top = el.style.maxHeight = "";
       if (!el.dataset.drag) cap.style.left = "";
@@ -2248,6 +2192,7 @@
     handle.addEventListener("pointermove", function (e) {
       if (!drag || e.pointerId !== drag.id || !moved(e)) return;
       drag.moved = true;
+      if (viewMode === "shop") return;
       el.dataset.drag = "1";
       if (el.parentElement === frame) {
         followPointer(e, frame.getBoundingClientRect());
@@ -2266,7 +2211,7 @@
       var dropped = moved(e);
       el.style.transform = "";
       delete el.dataset.drag;
-      if (e.type === "pointerup" && dropped) {
+      if (viewMode !== "shop" && e.type === "pointerup" && dropped) {
         var r = frame.getBoundingClientRect();
         shot.placed = !button.disabled && e.clientX >= r.left && e.clientX < r.right
                    && e.clientY >= r.top && e.clientY < r.bottom;
@@ -2276,10 +2221,6 @@
       }
       drag = null;
       applyFanShot();
-      if (e.type === "pointerup" && !dropped && shotImgs.length > 1) {
-        shotIdx = (shotIdx + 1) % shotImgs.length;
-        paint();
-      }
     }
     handle.addEventListener("pointerup", finish);
     handle.addEventListener("lostpointercapture", finish);
@@ -2306,7 +2247,29 @@
        ウェアの色を変えるたびに飛ぶ。商品画像タブで既に同じ判断をしている）。 */
     var key = fan.id + "|" + color.id;
     if (key !== shotKey) { shotKey = key; shotIdx = 0; }
-    shotImgs = (e && e.images) || [];
+    var imgs = (e && e.images) || [];
+    var strip = $("fanShotStrip");
+    strip.hidden = imgs.length < 2;
+    /* 候補が同じならボタンを保ち、選び直してもフォーカスを失わない（2026-12-12 ユーザー決定） */
+    if (imgs !== shotImgs) {
+      strip.textContent = "";
+      if (!strip.hidden) imgs.forEach(function (im, i) {
+        var b = document.createElement("button");
+        b.type = "button"; b.title = im.shop || "";
+        var t = document.createElement("img");
+        t.src = shopImageUrl(im.url, 128);
+        t.alt = "ファンの商品画像 " + (i + 1);
+        t.loading = "lazy";
+        b.appendChild(t);
+        b.onclick = function () { shotIdx = i; paint(); };
+        strip.appendChild(b);
+      });
+    }
+    shotImgs = imgs;
+    if (!shotImgs[shotIdx]) shotIdx = 0;
+    Array.from(strip.children).forEach(function (b, i) {
+      b.setAttribute("aria-pressed", String(i === shotIdx));
+    });
     var im = shotImgs[shotIdx];
     var box = $("fanShot");
     /* 画像がない色は購入導線で既に案内している。測っていないことを書き足さない。 */
@@ -2319,21 +2282,9 @@
        320px 相当を上限に取る。サイズ変更は規約上可（2-4-2 ⑥）。 */
     img.src = shopImageUrl(im.url, 320);
     img.alt = fan.displayName + " " + color.name + " の商品画像";
-    var cap = $("fanShotCap");
-    cap.textContent = "PR 販売店の画像：";
-    var a = document.createElement("a");
-    a.href = href; a.target = "_blank"; a.rel = "noopener";
-    a.textContent = im.shop || "楽天市場の出品";
-    cap.appendChild(a);
-    /* 🆕 2026-08-13: **先頭の画像がセット販売の合成画像だったりする。**店ごとに1枚目が
-       何かは決まっていないので、こちらでは選べない。候補は最大6枚あるので**動かさずに
-       タップしたら次の画像**にする。ボタンを足さないのは、動かす対象の上にボタンを置くと
-       どちらの操作か曖昧になるため。**枚数が1枚のときは案内を出さない**（できない操作を書かない）。 */
-    var count = document.createElement("span");
-    count.className = "shotCount";
-    count.textContent = "（" + (shotIdx + 1) + "/" + shotImgs.length + "枚）";
-    img.title = count.title = shotImgs.length > 1 ? "画像をタップで次へ" : "";
-    cap.appendChild(count);
+    $("fanShotStore").textContent = im.shop || "楽天市場の出品";
+    $("fanShotLink").href = href;
+    $("fanShotCount").textContent = "（" + (shotIdx + 1) + "/" + shotImgs.length + "枚）";
     applyFanShot();
   }
 
@@ -2360,8 +2311,7 @@
     a.textContent = "商品ページ";
     $("shopCredit").appendChild(lead);
     $("shopCredit").appendChild(a);
-    $("shopCredit").appendChild(document.createTextNode(
-      "）／ファンの絵は当サイトが描いたもので、商品には含まれません"));
+    $("shopCredit").appendChild(document.createTextNode("）"));
   }
 
   function initComposer() {
@@ -2373,23 +2323,25 @@
 
     /* 画像の寸法は読み込みが終わるまで 0。**その時点で clamp すると常に 0 に丸められる。**
        商品画像はネットワーク越しなので必ず後から確定する。 */
-    img.addEventListener("load", function () { clampPan(); applyComposer(); });
+    img.addEventListener("load", function () { clampPan(); applyComposer(); applyFanShot(); });
 
     /* 枠の外を触っても解除する。ハンドラを canvasBox にしか付けていなかったので、
        画像の外側（余白・見出し・他の操作系）をタップしても輪が残っていた。
        番号ボタンと色ボタンは選択の操作そのものなので除外する。 */
     document.addEventListener("pointerdown", function (e) {
-      if (compared || comp.sel < 0) return;
+      if (compared || comp.sel === -1) return;
       var t = e.target;
       if (!t.closest) return;
-      if (t.closest("#bookmarks, #saveCombo, #expandPreview")) return;
+      if (viewMode === "shop" || t.closest('[data-view="shop"]')) return;   /* 商品画像を見る間は手持ち画像の選択を保つ */
+      if (t.closest("#bookmarks, #saveCombo")) return;
       if (t.closest("#canvasBox") || t.closest("#fanPick") || t.closest("#fanColorRow")) return;
-      if (t.closest("#fanShot") || t.closest("#shotCtl")) return;   /* 実物画像の操作で選択を解かない */
+      if (t.closest("#fanShot, #fanShotStrip, #shotCtl")) return;   /* 実物画像の操作で選択を解かない */
       comp.sel = -1;
       applyComposer();
       renderComposerControls(fanById(state.fanId));
     }, true);
 
+    $("choosePhoto").addEventListener("click", function () { $("photoInput").click(); });
     $("photoInput").addEventListener("change", function (e) {
       var file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -2413,26 +2365,62 @@
       img.removeAttribute("src");
       $("photoInput").value = "";      /* 同じファイルを選び直しても change が飛ぶようにする */
       $("photoClear").hidden = true;
-      setView("svg");
+      setView("photo");
     });
 
     $("fanSize").addEventListener("input", function (e) {
       comp.size = Number(e.target.value); applyComposer();
     });
-    $("photoZoom").addEventListener("input", function (e) {
+    var zoom = $("photoZoom");
+    zoom.addEventListener("input", function (e) {
       comp.zoom = Number(e.target.value) / 100; clampPan(); applyComposer();
     });
 
+    function zoomAt(percent, x, y, nextX, nextY) {
+      var r = img.getBoundingClientRect(), step = Number(zoom.step);
+      zoom.value = Math.max(Number(zoom.min), Math.min(Number(zoom.max), Math.round(percent / step) * step));
+      var scale = Number(zoom.value) / 100;
+      /* 表示中の画像中心を基準に、ポインターの下の画素を次の中点へ合わせる。 */
+      var change = 1 - scale / comp.zoom;
+      comp.px += nextX - x + (x - r.left - r.width / 2) * change;
+      comp.py += nextY - y + (y - r.top - r.height / 2) * change;
+      comp.zoom = scale;
+      clampPan(); applyComposer();
+    }
+    box.addEventListener("wheel", function (e) {
+      if (viewMode !== "photo" || !userPhoto || !img.naturalWidth || !e.deltaY) return;
+      e.preventDefault();
+      zoomAt(comp.zoom * 100 - Math.sign(e.deltaY) * Number(zoom.step),
+        e.clientX, e.clientY, e.clientX, e.clientY);
+    }, { passive: false });
+
     /* --- ドラッグ。Pointer Events 1本でマウスもタッチも扱う ---
        touch-action:none を CSS で当てているので、指の動きがスクロールに取られない。 */
-    var drag = null;
+    var drag = null, pinch = null, touches = new Map();
+    function pinchPoints() {
+      var points = Array.from(touches.values()), a = points[0], b = points[1];
+      return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, distance: Math.hypot(a.x - b.x, a.y - b.y) };
+    }
     box.addEventListener("pointerdown", function (e) {
+      if (viewMode !== "photo" || !userPhoto || !img.naturalWidth) return;
+      if (e.pointerType === "touch") {
+        if (touches.size >= 2 || (drag && !touches.size)) return;
+        touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      } else if (drag || touches.size) return;
+      box.setPointerCapture(e.pointerId);
+      if (touches.size === 2) {
+        if (drag && drag.el) drag.el.removeAttribute("data-drag");
+        drag = null;
+        pinch = pinchPoints();
+        pinch.startZoom = comp.zoom;
+        return;
+      }
       var r = box.getBoundingClientRect();
       var target = e.target.closest ? e.target.closest(".fanOverlay") : null;
       /* 添字は id から取る。0/1 を決め打ちしていたので3基目以降が動かせなかった。 */
       var idx = target ? Number(target.id.replace("fanOv", "")) : -1;
       drag = {
-        el: target, w: r.width, h: r.height,
+        id: e.pointerId, el: target, w: r.width, h: r.height,
         sx: e.clientX, sy: e.clientY,
         ox: idx >= 0 ? comp.fans[idx].x : comp.px,
         oy: idx >= 0 ? comp.fans[idx].y : comp.py,
@@ -2443,10 +2431,22 @@
          どれが対象なのか分からなくなる。 */
       if (idx !== comp.sel) { comp.sel = idx; applyComposer(); paint(); }
       if (target) target.setAttribute("data-drag", "1");
-      box.setPointerCapture(e.pointerId);
     });
     box.addEventListener("pointermove", function (e) {
-      if (!drag) return;
+      if (viewMode !== "photo" || !userPhoto) return;
+      if (touches.has(e.pointerId)) {
+        touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pinch) {
+          var mid = pinchPoints();
+          if (!pinch.distance) pinch.distance = mid.distance;
+          if (pinch.distance) {
+            zoomAt(100 * pinch.startZoom * mid.distance / pinch.distance, pinch.x, pinch.y, mid.x, mid.y);
+          }
+          pinch.x = mid.x; pinch.y = mid.y;
+          return;
+        }
+      }
+      if (!drag || e.pointerId !== drag.id) return;
       var dx = (e.clientX - drag.sx) / drag.w * 100;
       var dy = (e.clientY - drag.sy) / drag.h * 100;
       if (drag.idx >= 0) {
@@ -2462,14 +2462,16 @@
       }
       applyComposer();
     });
-    ["pointerup", "pointercancel"].forEach(function (t) {
-      box.addEventListener(t, function () {
-        if (drag && drag.el) drag.el.removeAttribute("data-drag");
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (t) {
+      box.addEventListener(t, function (e) {
+        if (touches.delete(e.pointerId)) pinch = null;
+        if (!drag || drag.id !== e.pointerId) return;
+        if (drag.el) drag.el.removeAttribute("data-drag");
         drag = null;
       });
     });
 
-    setView("svg");
+    setView(viewMode);
   }
 
   function sync() { paint(); }
@@ -2685,7 +2687,7 @@
       document.documentElement.classList.remove("entry-on");
       window.scrollTo(0, 0);
       paint();
-      setView(viewMode);
+      setView("photo");
       function finish() {
         entry.hidden = true;
         resetNoren();

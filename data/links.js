@@ -4108,39 +4108,24 @@ window.PRODUCT_LINKS = {
     },
     "covell-fan36|black": {
       "stage": 1,
-      "url": "https://hb.afl.rakuten.co.jp/hgc/g00twqsn.zy9y1e33.g00twqsn.zy9y2630/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbola1027%2F4580892012818%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fbola1027%2Fi%2F10040963%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418",
-      "shop": "BOLA 楽天市場店",
+      "url": "https://hb.afl.rakuten.co.jp/hgc/g00pygwn.zy9y1398.g00pygwn.zy9y24e9/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fkentikuboy%2Fcovell21%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fkentikuboy%2Fi%2F10236911%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418",
+      "shop": "ケンチクボーイ",
       "choice": false,
       "images": [
         {
-          "url": "https://thumbnail.image.rakuten.co.jp/@0_mall/bola1027/cabinet/zakka_kisetu260703/4580892012818_500.jpg",
-          "shop": "BOLA 楽天市場店",
-          "item": "https://hb.afl.rakuten.co.jp/hgc/g00twqsn.zy9y1e33.g00twqsn.zy9y2630/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbola1027%2F4580892012818%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fbola1027%2Fi%2F10040963%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418"
+          "url": "https://thumbnail.image.rakuten.co.jp/@0_mall/kentikuboy/cabinet/new/03108578/12966286/imgrc0114905050.jpg",
+          "shop": "ケンチクボーイ",
+          "item": "https://hb.afl.rakuten.co.jp/hgc/g00pygwn.zy9y1398.g00pygwn.zy9y24e9/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fkentikuboy%2Fcovell21%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fkentikuboy%2Fi%2F10236911%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418"
         },
         {
-          "url": "https://thumbnail.image.rakuten.co.jp/@0_mall/bola1027/cabinet/zakka_kisetu260703/4580892012818_1.jpg",
-          "shop": "BOLA 楽天市場店",
-          "item": "https://hb.afl.rakuten.co.jp/hgc/g00twqsn.zy9y1e33.g00twqsn.zy9y2630/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbola1027%2F4580892012818%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fbola1027%2Fi%2F10040963%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418"
+          "url": "https://thumbnail.image.rakuten.co.jp/@0_mall/kentikuboy/cabinet/new/03108578/12966286/imgrc0114738784.jpg",
+          "shop": "ケンチクボーイ",
+          "item": "https://hb.afl.rakuten.co.jp/hgc/g00pygwn.zy9y1398.g00pygwn.zy9y24e9/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fkentikuboy%2Fcovell21%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fkentikuboy%2Fi%2F10236911%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418"
         },
         {
-          "url": "https://thumbnail.image.rakuten.co.jp/@0_mall/bola1027/cabinet/zakka_kisetu260703/4580892012818_2.jpg",
-          "shop": "BOLA 楽天市場店",
-          "item": "https://hb.afl.rakuten.co.jp/hgc/g00twqsn.zy9y1e33.g00twqsn.zy9y2630/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbola1027%2F4580892012818%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fbola1027%2Fi%2F10040963%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418"
-        },
-        {
-          "url": "https://thumbnail.image.rakuten.co.jp/@0_mall/jism/cabinet/0082/4580892014928.jpg",
-          "shop": "Joshin web 家電とPCの大型専門店",
-          "item": "https://hb.afl.rakuten.co.jp/hgc/g00pukwn.zy9y1cab.g00pukwn.zy9y2925/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fjism%2F4580892014928-26-48597-n%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fjism%2Fi%2F14800108%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418"
-        },
-        {
-          "url": "https://thumbnail.image.rakuten.co.jp/@0_mall/jism/cabinet/s_0269/4580892014928a.jpg",
-          "shop": "Joshin web 家電とPCの大型専門店",
-          "item": "https://hb.afl.rakuten.co.jp/hgc/g00pukwn.zy9y1cab.g00pukwn.zy9y2925/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fjism%2F4580892014928-26-48597-n%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fjism%2Fi%2F14800108%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418"
-        },
-        {
-          "url": "https://thumbnail.image.rakuten.co.jp/@0_mall/jism/cabinet/s_0269/4580892014928b.jpg",
-          "shop": "Joshin web 家電とPCの大型専門店",
-          "item": "https://hb.afl.rakuten.co.jp/hgc/g00pukwn.zy9y1cab.g00pukwn.zy9y2925/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fjism%2F4580892014928-26-48597-n%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fjism%2Fi%2F14800108%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418"
+          "url": "https://thumbnail.image.rakuten.co.jp/@0_mall/kentikuboy/cabinet/new/03108578/12966286/imgrc0114905051.jpg",
+          "shop": "ケンチクボーイ",
+          "item": "https://hb.afl.rakuten.co.jp/hgc/g00pygwn.zy9y1398.g00pygwn.zy9y24e9/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fkentikuboy%2Fcovell21%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fkentikuboy%2Fi%2F10236911%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418"
         }
       ]
     },
@@ -4187,84 +4172,16 @@ window.PRODUCT_LINKS = {
       "url": "https://covell.jp/"
     },
     "covell-fan36|red": {
-      "stage": 1,
-      "url": "https://hb.afl.rakuten.co.jp/hgc/g00r136n.zy9y1ccc.g00r136n.zy9y2b29/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Frakuten24%2F4589453270827%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Frakuten24%2Fi%2F11438448%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418",
-      "shop": "楽天24",
-      "choice": false,
-      "images": [
-        {
-          "url": "https://thumbnail.image.rakuten.co.jp/@0_mall/minatodenk/cabinet/011/red.jpg",
-          "shop": "ミナトワークス",
-          "item": "https://hb.afl.rakuten.co.jp/hgc/g00plman.zy9y1cfa.g00plman.zy9y20b0/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fminatodenk%2Fmt-0029916%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fminatodenk%2Fi%2F10780712%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418"
-        },
-        {
-          "url": "https://thumbnail.image.rakuten.co.jp/@0_mall/minatodenk/cabinet/030/eva_red2.jpg",
-          "shop": "ミナトワークス",
-          "item": "https://hb.afl.rakuten.co.jp/hgc/g00plman.zy9y1cfa.g00plman.zy9y20b0/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fminatodenk%2Fmt-0029916%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fminatodenk%2Fi%2F10780712%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418"
-        },
-        {
-          "url": "https://thumbnail.image.rakuten.co.jp/@0_mall/minatodenk/cabinet/028/mt-0029916_t1.jpg",
-          "shop": "ミナトワークス",
-          "item": "https://hb.afl.rakuten.co.jp/hgc/g00plman.zy9y1cfa.g00plman.zy9y20b0/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fminatodenk%2Fmt-0029916%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fminatodenk%2Fi%2F10780712%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418"
-        },
-        {
-          "url": "https://thumbnail.image.rakuten.co.jp/@0_mall/rakuten24/cabinet/827/4589453270827.jpg",
-          "shop": "楽天24",
-          "item": "https://hb.afl.rakuten.co.jp/hgc/g00r136n.zy9y1ccc.g00r136n.zy9y2b29/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Frakuten24%2F4589453270827%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Frakuten24%2Fi%2F11438448%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418"
-        },
-        {
-          "url": "https://thumbnail.image.rakuten.co.jp/@0_mall/rakuten24/cabinet/827/4589453270827-2.jpg",
-          "shop": "楽天24",
-          "item": "https://hb.afl.rakuten.co.jp/hgc/g00r136n.zy9y1ccc.g00r136n.zy9y2b29/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Frakuten24%2F4589453270827%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Frakuten24%2Fi%2F11438448%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418"
-        },
-        {
-          "url": "https://thumbnail.image.rakuten.co.jp/@0_mall/rakuten24/cabinet/827/4589453270827-3.jpg",
-          "shop": "楽天24",
-          "item": "https://hb.afl.rakuten.co.jp/hgc/g00r136n.zy9y1ccc.g00r136n.zy9y2b29/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Frakuten24%2F4589453270827%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Frakuten24%2Fi%2F11438448%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418"
-        }
-      ]
+      "stage": 3,
+      "url": "https://covell.jp/"
     },
     "covell-fan36|pink": {
       "stage": 3,
       "url": "https://covell.jp/"
     },
     "covell-fan36|purple": {
-      "stage": 1,
-      "url": "https://hb.afl.rakuten.co.jp/hgc/g00ql4an.zy9y1461.g00ql4an.zy9y2310/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fsungarden%2Fsg161928%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fsungarden%2Fi%2F10091006%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418",
-      "shop": "サンガーデンエクステリア",
-      "choice": false,
-      "images": [
-        {
-          "url": "https://thumbnail.image.rakuten.co.jp/@0_mall/sungarden/cabinet/11150279/mj-eva2025-p-32_a_1.jpg",
-          "shop": "サンガーデンエクステリア",
-          "item": "https://hb.afl.rakuten.co.jp/hgc/g00ql4an.zy9y1461.g00ql4an.zy9y2310/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fsungarden%2Fsg161928%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fsungarden%2Fi%2F10091006%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418"
-        },
-        {
-          "url": "https://thumbnail.image.rakuten.co.jp/@0_mall/sungarden/cabinet/11150279/mj-eva2025-p_m_2.jpg",
-          "shop": "サンガーデンエクステリア",
-          "item": "https://hb.afl.rakuten.co.jp/hgc/g00ql4an.zy9y1461.g00ql4an.zy9y2310/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fsungarden%2Fsg161928%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fsungarden%2Fi%2F10091006%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418"
-        },
-        {
-          "url": "https://thumbnail.image.rakuten.co.jp/@0_mall/sungarden/cabinet/11150279/mj-eva2025-p_m_3.jpg",
-          "shop": "サンガーデンエクステリア",
-          "item": "https://hb.afl.rakuten.co.jp/hgc/g00ql4an.zy9y1461.g00ql4an.zy9y2310/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fsungarden%2Fsg161928%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fsungarden%2Fi%2F10091006%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418"
-        },
-        {
-          "url": "https://thumbnail.image.rakuten.co.jp/@0_mall/minatodenk/cabinet/028/mt-0029910_sku.jpg",
-          "shop": "ミナトワークス",
-          "item": "https://hb.afl.rakuten.co.jp/hgc/g00plman.zy9y1cfa.g00plman.zy9y20b0/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fminatodenk%2Fmt-0029910%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fminatodenk%2Fi%2F10780710%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418"
-        },
-        {
-          "url": "https://thumbnail.image.rakuten.co.jp/@0_mall/minatodenk/cabinet/030/eva_prp2.jpg",
-          "shop": "ミナトワークス",
-          "item": "https://hb.afl.rakuten.co.jp/hgc/g00plman.zy9y1cfa.g00plman.zy9y20b0/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fminatodenk%2Fmt-0029910%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fminatodenk%2Fi%2F10780710%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418"
-        },
-        {
-          "url": "https://thumbnail.image.rakuten.co.jp/@0_mall/minatodenk/cabinet/028/mt-0029910_t1.jpg",
-          "shop": "ミナトワークス",
-          "item": "https://hb.afl.rakuten.co.jp/hgc/g00plman.zy9y1cfa.g00plman.zy9y20b0/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fminatodenk%2Fmt-0029910%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fminatodenk%2Fi%2F10780710%2F&rafcid=wsc_i_is_74cc5731-35ac-4f0f-92a8-d06c35dba418"
-        }
-      ]
+      "stage": 3,
+      "url": "https://covell.jp/"
     },
     "covell-fan36|yellow": {
       "stage": 3,
