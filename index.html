@@ -314,9 +314,12 @@
   .photoPrompt {
     display: grid; place-content: center; justify-items: center; gap: 8px;
     aspect-ratio: 1; max-height: 38svh; width: 100%; padding: 4%; text-align: center;
-    border: 1px solid var(--line); border-radius: 10px; background: #0000000d;
+    border: 2px dashed var(--accent); border-radius: 10px; background: #0000000d;
   }
   .photoPrompt .src { margin: 0; }
+  .photoDragging #photoPrompt:not([hidden]), .photoDragging #canvasBox:not([hidden]) {
+    outline: 2px solid var(--accent); outline-offset: -2px;
+  }
   /* 狭い画面では右に余白が無いので、枠をボタンの列のぶん狭め、枠と列をひとまとまりで中央に置く（はみ出し防止） */
   @media (max-width: 959px) {
     .preview > #shotFrame, .preview > #mountNote { max-width: min(340px, calc(100% - 64px)); left: -32px; }
@@ -687,7 +690,7 @@
       <!-- 手持ち画像はプレビューと**同じ枠を取り合う**。縦に並べると、どちらを見るときも
            もう片方が画面を食う（M2: 固定プレビューで 38svh を使い切っている）。切り替え式にする。 -->
       <div class="photoPrompt" id="photoPrompt" hidden>
-        <p class="src">気になるウェアの画像を読み込んで、ファンの色との相性を試せます。</p>
+        <p class="src">ウェアの画像を読み込むか、ドロップしてください。</p>
         <button class="seg" type="button" id="choosePhoto">ウェアの画像を選ぶ</button>
       </div>
       <div class="canvasBox" id="canvasBox" hidden>
@@ -2328,6 +2331,22 @@
     $("shopCredit").appendChild(document.createTextNode("）"));
   }
 
+  function loadPhotoFile(file) {
+    if (!file || !file.type.startsWith("image/")) return;
+    /* FileReader のみ。fetch も FormData も使わない＝送信経路がコードに存在しない。 */
+    var fr = new FileReader();
+    fr.onload = function () {
+      userPhoto = fr.result;
+      currentPhotoId = null;
+      comp.zoom = 1; comp.px = 0; comp.py = 0;
+      $("photoZoom").value = 100;
+      $("photoClear").hidden = false;
+      setView("photo");      /* 読み込んだら見せる。切り替えを1手やらせない */
+      paint();               /* ファンの絵を流し込む */
+    };
+    fr.readAsDataURL(file);
+  }
+
   function initComposer() {
     var box = $("canvasBox"), img = $("photoImg");
 
@@ -2360,21 +2379,41 @@
 
     $("choosePhoto").addEventListener("click", function () { $("photoInput").click(); });
     $("photoInput").addEventListener("change", function (e) {
-      var file = e.target.files && e.target.files[0];
-      if (!file) return;
-      /* FileReader のみ。fetch も FormData も使わない＝送信経路がコードに存在しない。 */
-      var fr = new FileReader();
-      fr.onload = function () {
-        userPhoto = fr.result;
-        currentPhotoId = null;
-        comp.zoom = 1; comp.px = 0; comp.py = 0;
-        $("photoZoom").value = 100;
-        $("photoClear").hidden = false;
-        setView("photo");      /* 読み込んだら見せる。切り替えを1手やらせない */
-        paint();               /* ファンの絵を流し込む */
-      };
-      fr.readAsDataURL(file);
+      loadPhotoFile(e.target.files && e.target.files[0]);
     });
+
+    /* ページ全体でファイルだけを受け取り、入れ子の出入りでは強調を消さない。 */
+    var photoDragDepth = 0;
+    function isFileDrag(e) {
+      return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, "Files") !== -1;
+    }
+    document.addEventListener("dragenter", function (e) {
+      if (!isFileDrag(e)) return;
+      photoDragDepth++;
+      document.body.classList.add("photoDragging");
+    }, true);
+    document.addEventListener("dragover", function (e) {
+      if (!isFileDrag(e)) return;
+      e.preventDefault();
+    }, true);
+    document.addEventListener("dragleave", function (e) {
+      if (!isFileDrag(e)) return;
+      photoDragDepth = Math.max(0, photoDragDepth - 1);
+      if (!photoDragDepth) document.body.classList.remove("photoDragging");
+    }, true);
+    document.addEventListener("drop", function (e) {
+      if (!isFileDrag(e)) return;
+      e.preventDefault();
+      photoDragDepth = 0;
+      document.body.classList.remove("photoDragging");
+      var files = e.dataTransfer.files;
+      for (var i = 0; i < files.length; i++) {
+        if (files[i].type.startsWith("image/")) {
+          loadPhotoFile(files[i]);
+          break;
+        }
+      }
+    }, true);
 
     $("photoClear").addEventListener("click", function () {
       userPhoto = null;
