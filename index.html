@@ -1989,6 +1989,8 @@
           var b = document.createElement("button");
           b.type = "button"; b.className = "seg"; b.textContent = n;
           b.onclick = function () {
+            /* 隠れるファン・新しく出すファンは共通色に戻す */
+            comp.fans.slice(Math.min(comp.count, n)).forEach(function (f) { f.colorId = null; });
             comp.count = n;
             /* 減らして対象が消えたら、勝手に隣を選ばず未選択に戻す */
             if (comp.sel >= n) comp.sel = -1;
@@ -2043,7 +2045,10 @@
       b.setAttribute("aria-pressed", String(color === c.id));
       b.onclick = function () {
         if (cur) cur.colorId = c.id;
-        else state.fanColor = c.id;
+        else if (comp.sel === COMMON_FANS) {
+          comp.fans.forEach(function (f) { f.colorId = null; });
+          state.fanColor = c.id;
+        }
         paint();
       };
       row.appendChild(b);
