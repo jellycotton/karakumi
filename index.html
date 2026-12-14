@@ -317,6 +317,7 @@
     border: 2px dashed var(--accent); border-radius: 10px; background: #0000000d;
   }
   .photoPrompt .src { margin: 0; }
+  .photoPrompt .filerow { justify-content: center; }
   .photoDragging #photoPrompt:not([hidden]), .photoDragging #canvasBox:not([hidden]) {
     outline: 2px solid var(--accent); outline-offset: -2px;
   }
@@ -325,9 +326,9 @@
     .preview > #shotFrame, .preview > #mountNote { max-width: min(340px, calc(100% - 64px)); left: -32px; }
   }
   .comparing .side-tools { display: none; }
-  /* 狭い画面では、画像が列（ボタン4つ）より低いと列が下の候補やタブに重なるので、枠を列の高さ以上にする */
+  /* 狭い画面では、画像が列（ボタン5つ）より低いと列が下の候補やタブに重なるので、枠を列の高さ以上にする */
   @media (max-width: 959px) {
-    .preview > #shotFrame { min-height: calc(var(--tap) * 4 + 8px * 3); }
+    .preview > #shotFrame { min-height: calc(var(--tap) * 5 + 8px * 4); }
   }
   #shotFrame > .fanShot { position: absolute; z-index: 7; max-height: 100%; }
   #shotFrame > .fanShot[data-credit="above"] { flex-direction: column-reverse; }
@@ -690,8 +691,11 @@
       <!-- 手持ち画像はプレビューと**同じ枠を取り合う**。縦に並べると、どちらを見るときも
            もう片方が画面を食う（M2: 固定プレビューで 38svh を使い切っている）。切り替え式にする。 -->
       <div class="photoPrompt" id="photoPrompt" hidden>
-        <p class="src">ウェアの画像を読み込むか、ドロップしてください。</p>
-        <button class="seg" type="button" id="choosePhoto">ウェアの画像を選ぶ</button>
+        <p class="src">ウェアの画像を読み込むか、ドロップ・貼り付けしてください。</p>
+        <div class="filerow">
+          <button class="seg" type="button" id="choosePhoto">ウェアの画像を選ぶ</button>
+          <button class="seg pastePhoto" type="button">貼り付け</button>
+        </div>
       </div>
       <div class="canvasBox" id="canvasBox" hidden>
         <img id="photoImg" alt="読み込んだウェアの画像" draggable="false">
@@ -706,6 +710,7 @@
         <button class="seg star" type="button" id="saveCombo" aria-pressed="false" aria-label="お気に入り"
                 title="いまの表示をそのままお気に入りに残す（この端末にだけ残ります）">☆</button>
         <!-- 各箱まで移る（2026-12-12 ユーザー指示）。並びはページの上からの箱の順 -->
+        <button class="seg jump" type="button" data-jump="photoSec" title="手持ちの画像を使う箱へ移動">画像</button>
         <button class="seg jump" type="button" id="toAdjust" data-jump="adjustSec" title="画像の上のファンを調整する箱へ移動">調整</button>
         <button class="seg jump" type="button" data-jump="wearSec" title="ウェアの箱へ移動">ウェア</button>
         <button class="seg jump" type="button" data-jump="fanSec" title="ファンの箱へ移動">ファン</button>
@@ -745,7 +750,7 @@
   <!-- 手持ちのウェア画像に、選んでいるファンを置いてみる（計画書 2-1-3 ソース3）。
        ここで置くファンは自作の絵。商品画像の切り取りは楽天の規約で禁止（2-4-2 ⑥）で、
        だからこそ 2-1-4 で「描く」に着地している。画像はユーザーの持ち物なので権利の重心が軽い。 -->
-  <section>
+  <section id="photoSec">
     <h2>手持ちの画像を使う <small>外部へのデータ送信はありません</small></h2>
     <p class="privacy">
       気になるウェアの画像を読み込んで、ファンの色との相性を試せます。<br>
@@ -755,6 +760,7 @@
     </p>
     <div class="filerow">
       <label class="seg photoPicker">ウェアの画像を選ぶ<input id="photoInput" type="file" accept="image/*"></label>
+      <button class="seg pastePhoto" type="button">貼り付け</button>
       <button class="seg" id="photoClear" type="button" hidden>画像を消す</button>
     </div>
   </section>
@@ -2415,6 +2421,49 @@
       }
     }, true);
 
+    /* 貼り付け。PC はページのどこで Ctrl+V しても受け取る。文字の入力欄への貼り付けは邪魔しない。 */
+    document.addEventListener("paste", function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest("input, textarea, [contenteditable]")) return;
+      var files = e.clipboardData ? e.clipboardData.files : [];
+      for (var i = 0; i < files.length; i++) {
+        if (files[i].type.startsWith("image/")) {
+          e.preventDefault();
+          loadPhotoFile(files[i]);
+          break;
+        }
+      }
+    });
+
+    /* スマホ向けの「貼り付け」ボタン。クリップボードの読み取りが無いブラウザでは出さない。
+       端末によって許可の確認が出る。画像が無い・断られたときはボタンの文字で知らせる。 */
+    var pasteBtns = document.querySelectorAll(".pastePhoto");
+    Array.prototype.forEach.call(pasteBtns, function (b) {
+      if (!(navigator.clipboard && navigator.clipboard.read)) { b.hidden = true; return; }
+      b.addEventListener("click", function () {
+        navigator.clipboard.read().then(function (items) {
+          for (var i = 0; i < items.length; i++) {
+            for (var j = 0; j < items[i].types.length; j++) {
+              var type = items[i].types[j];
+              if (type.startsWith("image/")) {
+                return items[i].getType(type).then(function (blob) {
+                  loadPhotoFile(new File([blob], "paste", { type: blob.type }));
+                });
+              }
+            }
+          }
+          pasteNotice(b, "画像がありません");
+        }).catch(function () {
+          pasteNotice(b, "貼り付けできませんでした");
+        });
+      });
+    });
+    function pasteNotice(b, msg) {
+      b.textContent = msg;
+      clearTimeout(b.noticeTimer);
+      b.noticeTimer = setTimeout(function () { b.textContent = "貼り付け"; }, 2500);
+    }
+
     $("photoClear").addEventListener("click", function () {
       userPhoto = null;
       currentPhotoId = null;
@@ -2795,7 +2844,7 @@
         setView(viewMode);
       }
     });
-    /* 「ウェア」「ファン」「調整」: その箱まで移る。スマホでは上に貼り付いたプレビューの下に見出しが来る位置で止める */
+    /* 「画像」「調整」「ウェア」「ファン」: その箱まで移る。スマホでは上に貼り付いたプレビューの下に見出しが来る位置で止める */
     Array.prototype.forEach.call(document.querySelectorAll(".jump"), function (btn) { btn.addEventListener("click", function () {
       var sec = $(btn.dataset.jump), pv = document.querySelector(".preview");
       var sticky = getComputedStyle(pv).position === "sticky" && window.innerWidth < 960;
